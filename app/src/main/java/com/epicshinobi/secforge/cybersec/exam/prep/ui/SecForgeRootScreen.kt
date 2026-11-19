@@ -4,6 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -20,18 +22,45 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.epicshinobi.secforge.cybersec.exam.prep.core.model.*
 
+private enum class BottomTab(val label: String) {
+    HOME("Home"),
+    CERTS("Certifications"),
+    REVIEW("Weak & Saved"),
+    HISTORY("History")
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SecForgeRootScreen(viewModel: SecForgeViewModel = hiltViewModel()) {
     val route by viewModel.route.collectAsState()
+    var selectedTab by remember { mutableStateOf(BottomTab.HOME) }
+
+    LaunchedEffect(route) {
+        if (route is ScreenRoute.Home &&
+            selectedTab != BottomTab.HOME &&
+            selectedTab != BottomTab.CERTS &&
+            selectedTab != BottomTab.REVIEW &&
+            selectedTab != BottomTab.HISTORY
+        ) {
+            selectedTab = BottomTab.HOME
+        }
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
                     Column {
-                        Text("SecForge: Cyber Exam Prep", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text("by Epic Shinobi", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Text(
+                            text = "SecForge: Cyber Exam Prep",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "by Epic Shinobi",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
                     }
                 },
                 navigationIcon = {
@@ -42,11 +71,48 @@ fun SecForgeRootScreen(viewModel: SecForgeViewModel = hiltViewModel()) {
                     }
                 }
             )
+        },
+        bottomBar = {
+            if (route is ScreenRoute.Home) {
+                NavigationBar {
+                    NavigationBarItem(
+                        selected = selectedTab == BottomTab.HOME,
+                        onClick = { selectedTab = BottomTab.HOME },
+                        icon = { Icon(Icons.Default.Dashboard, contentDescription = "Home") },
+                        label = { Text("Home") }
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == BottomTab.CERTS,
+                        onClick = { selectedTab = BottomTab.CERTS },
+                        icon = { Icon(Icons.Default.School, contentDescription = "Certifications") },
+                        label = { Text("Certs") }
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == BottomTab.REVIEW,
+                        onClick = { selectedTab = BottomTab.REVIEW },
+                        icon = { Icon(Icons.Default.Bookmarks, contentDescription = "Weak & Saved") },
+                        label = { Text("Review") }
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == BottomTab.HISTORY,
+                        onClick = { selectedTab = BottomTab.HISTORY },
+                        icon = { Icon(Icons.Default.History, contentDescription = "History") },
+                        label = { Text("History") }
+                    )
+                }
+            }
         }
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             when (val current = route) {
-                is ScreenRoute.Home -> HomeDashboard(viewModel)
+                is ScreenRoute.Home -> {
+                    when (selectedTab) {
+                        BottomTab.HOME -> HomeDashboard(viewModel, onBrowseCerts = { selectedTab = BottomTab.CERTS })
+                        BottomTab.CERTS -> CertificationsListTab(viewModel)
+                        BottomTab.REVIEW -> WeakAndSavedTab(viewModel)
+                        BottomTab.HISTORY -> HistoryTab(viewModel)
+                    }
+                }
                 is ScreenRoute.CertDetail -> CertificationDetailView(viewModel)
                 is ScreenRoute.ExamBriefing -> ExamBriefingView(viewModel)
                 is ScreenRoute.ActiveSession -> ActiveSessionView(viewModel)
@@ -58,7 +124,7 @@ fun SecForgeRootScreen(viewModel: SecForgeViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun HomeDashboard(viewModel: SecForgeViewModel) {
+private fun HomeDashboard(viewModel: SecForgeViewModel, onBrowseCerts: () -> Unit) {
     val certs by viewModel.certifications.collectAsState()
     val resumeSession by viewModel.activeResumeSession.collectAsState()
     val completed by viewModel.completedSessions.collectAsState()
@@ -100,36 +166,151 @@ private fun HomeDashboard(viewModel: SecForgeViewModel) {
         }
 
         item {
-            Text("Certification Tracks", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        }
-
-        items(certs) { cert ->
-            Card(
-                modifier = Modifier.fillMaxWidth().clickable { viewModel.openCertification(cert.id) },
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceVariant)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.width(8.dp))
-                        Text(cert.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    }
-                    Text(cert.description, style = MaterialTheme.typography.bodyMedium)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AssistChip(onClick = { viewModel.openCertification(cert.id) }, label = { Text("Practice Domains") })
-                        AssistChip(onClick = { viewModel.openCertification(cert.id) }, label = { Text("Exam Simulation") })
-                    }
-                }
+                Text("Certification Tracks (${certs.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                TextButton(onClick = onBrowseCerts) { Text("View All") }
             }
         }
 
+        items(certs) { cert ->
+            CertificationCardItem(cert = cert, onClick = { viewModel.openCertification(cert.id) })
+        }
+
         item {
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
                 text = "© 2026 Epic Shinobi. All rights reserved.\nIndependent cybersecurity certification preparation tool. Not affiliated with or endorsed by CompTIA.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.secondary
             )
+        }
+    }
+}
+
+@Composable
+private fun CertificationsListTab(viewModel: SecForgeViewModel) {
+    val certs by viewModel.certifications.collectAsState()
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            Text("All Available Certifications", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text("Select any track to practice individual domains or launch a timed exam simulation.", style = MaterialTheme.typography.bodySmall)
+        }
+        items(certs) { cert ->
+            CertificationCardItem(cert = cert, onClick = { viewModel.openCertification(cert.id) })
+        }
+    }
+}
+
+@Composable
+private fun CertificationCardItem(cert: Certification, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(8.dp))
+                Text(cert.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            }
+            Text(cert.description, style = MaterialTheme.typography.bodyMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AssistChip(onClick = onClick, label = { Text("Practice Domains") })
+                AssistChip(onClick = onClick, label = { Text("Exam Simulation") })
+            }
+        }
+    }
+}
+
+@Composable
+private fun WeakAndSavedTab(viewModel: SecForgeViewModel) {
+    val missedIds by viewModel.missedIds.collectAsState()
+    val bookmarkedIds by viewModel.bookmarkedIds.collectAsState()
+    val certs by viewModel.certifications.collectAsState()
+
+    Column(
+        modifier = Modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text("Weak Areas & Saved Bank", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Missed Questions Pool: ${missedIds.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("Questions you answered incorrectly are queued here until you master them.")
+                Button(
+                    onClick = { viewModel.startMissedQuestionsPractice("exam_sy0_701") },
+                    enabled = missedIds.isNotEmpty(),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Practice Missed Questions (${missedIds.size})")
+                }
+            }
+        }
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Bookmarked Questions: ${bookmarkedIds.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("Tap the bookmark icon during any Practice or Exam session to save tricky questions for later review.")
+            }
+        }
+        if (certs.isNotEmpty()) {
+            Text("Jump to Track:", fontWeight = FontWeight.SemiBold)
+            certs.forEach { cert ->
+                OutlinedButton(onClick = { viewModel.openCertification(cert.id) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(cert.name)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HistoryTab(viewModel: SecForgeViewModel) {
+    val completed by viewModel.completedSessions.collectAsState()
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            Text("My Exams & Practice History", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        }
+        if (completed.isEmpty()) {
+            item {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Text("No completed sessions yet. Finish a Practice or Exam Simulation to see your score history here.", modifier = Modifier.padding(16.dp))
+                }
+            }
+        }
+        items(completed) { session ->
+            Card(
+                modifier = Modifier.fillMaxWidth().clickable { viewModel.openReview(session.id) }
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(session.mode.replace('_', ' '), fontWeight = FontWeight.Bold)
+                        Text("Exam ID: ${session.examId}", style = MaterialTheme.typography.bodySmall)
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text("${session.scorePercent ?: 0}%", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text(
+                            if (session.passed == true) "PASS" else "NEEDS WORK",
+                            color = if (session.passed == true) Color(0xFF10B981) else MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -221,10 +402,10 @@ private fun ExamBriefingView(viewModel: SecForgeViewModel) {
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Exam Code: ${bp.examCode}", fontWeight = FontWeight.Bold)
-                Text("Official Blueprint Questions: ${bp.questionCount} (scaled to available bank if smaller)")
+                Text("Official Blueprint Questions: ${bp.questionCount} (scaled to current local question bank)")
                 Text("Time Limit: ${bp.durationSeconds / 60} minutes")
                 Text("Passing Score: ${bp.passingScorePercent}%")
-                Text("Mode Rules: Answers are NOT revealed during the exam. Timer continues across screen rotation and backgrounding.")
+                Text("Mode Rules: Answers are hidden during the exam. Tap any question number in the Grid Navigator or tap Submit Exam at any time.")
             }
         }
         Text(bp.disclaimer, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
@@ -245,28 +426,97 @@ private fun ActiveSessionView(viewModel: SecForgeViewModel) {
     val bookmarkedIds by viewModel.bookmarkedIds.collectAsState()
     val sessionState = loaded ?: return
 
-    val idx = sessionState.session.currentIndex.coerceIn(0, (sessionState.questions.size - 1).coerceAtLeast(0))
-    val question = sessionState.questions.getOrNull(idx) ?: return
+    if (sessionState.questions.isEmpty()) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text("Loading question bank...", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(12.dp))
+            Button(onClick = { viewModel.navigateHome() }) { Text("Back to Home") }
+        }
+        return
+    }
+
+    val idx = sessionState.session.currentIndex.coerceIn(0, sessionState.questions.lastIndex)
+    val question = sessionState.questions[idx]
     val answerRecord = sessionState.answers[question.id]
     val isPractice = sessionState.session.mode == SessionMode.PRACTICE.name
     val isLocked = isPractice && (answerRecord?.isSubmitted == true)
-    val savedResponse = remember(answerRecord?.userResponseJson) { viewModel.parseResponse(answerRecord?.userResponseJson) }
+    val savedResponse = remember(question.id, answerRecord?.userResponseJson) {
+        viewModel.parseResponse(answerRecord?.userResponseJson)
+    }
 
-    var draftResponse by remember(question.id, savedResponse) { mutableStateOf(savedResponse) }
+    val initialDraft = remember(question.id, savedResponse) {
+        savedResponse ?: (question.payload as? QuestionPayload.Ordering)?.let {
+            UserResponse.OrderedList(it.items.map { item -> item.id })
+        }
+    }
+    var draftResponse by remember(question.id, initialDraft) { mutableStateOf(initialDraft) }
+    var showNavigatorDialog by remember { mutableStateOf(false) }
+
+    if (showNavigatorDialog) {
+        AlertDialog(
+            onDismissRequest = { showNavigatorDialog = false },
+            title = { Text("Question Navigator") },
+            text = {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(4),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.heightIn(max = 300.dp)
+                ) {
+                    items(sessionState.questions.size) { qIndex ->
+                        val qItem = sessionState.questions[qIndex]
+                        val ansItem = sessionState.answers[qItem.id]
+                        val answered = ansItem?.userResponseJson != null
+                        val flagged = ansItem?.isFlagged == true
+                        OutlinedButton(
+                            onClick = {
+                                viewModel.moveToQuestion(qIndex)
+                                showNavigatorDialog = false
+                            },
+                            contentPadding = PaddingValues(4.dp)
+                        ) {
+                            Text(
+                                text = "${qIndex + 1}${if (flagged) "*" else if (answered) "✓" else ""}",
+                                fontWeight = if (qIndex == idx) FontWeight.Bold else FontWeight.Normal
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    showNavigatorDialog = false
+                    viewModel.finishActiveSession()
+                }) {
+                    Text("Submit & Finish")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showNavigatorDialog = false }) { Text("Close") }
+            }
+        )
+    }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        // Header bar: Progress + Timer + Bookmark + Flag
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text("Question ${idx + 1} / ${sessionState.questions.size}", fontWeight = FontWeight.Bold)
+            TextButton(onClick = { showNavigatorDialog = true }) {
+                Icon(Icons.Default.GridView, contentDescription = "Navigator")
+                Spacer(Modifier.width(4.dp))
+                Text("Q ${idx + 1}/${sessionState.questions.size}", fontWeight = FontWeight.Bold)
+            }
             remainingSec?.let { sec ->
                 val mins = sec / 60
                 val remS = sec % 60
                 Text(
-                    text = "TIME %02d:%02d".format(mins, remS),
+                    text = "%02d:%02d".format(mins, remS),
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
                     color = if (sec < 300) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
@@ -291,7 +541,7 @@ private fun ActiveSessionView(viewModel: SecForgeViewModel) {
             }
         }
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(6.dp))
 
         LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
@@ -325,7 +575,7 @@ private fun ActiveSessionView(viewModel: SecForgeViewModel) {
                     val wasCorrect = answerRecord?.isCorrect == true
                     Card(
                         colors = CardDefaults.cardColors(
-                            containerColor = if (wasCorrect) Color(0xFF064E3B).copy(alpha = 0.2f) else MaterialTheme.colorScheme.error.copy(alpha = 0.15f)
+                            containerColor = if (wasCorrect) Color(0xFF064E3B).copy(alpha = 0.25f) else MaterialTheme.colorScheme.error.copy(alpha = 0.18f)
                         )
                     ) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -344,19 +594,21 @@ private fun ActiveSessionView(viewModel: SecForgeViewModel) {
             }
         }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(10.dp))
 
-        // Bottom Controls
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (!isPractice && idx > 0) {
                 OutlinedButton(onClick = { viewModel.moveToQuestion(idx - 1) }, modifier = Modifier.weight(1f)) {
-                    Text("Previous")
+                    Text("Prev")
                 }
             }
 
             if (isPractice && !isLocked) {
                 Button(
-                    onClick = { draftResponse?.let { viewModel.submitPracticeQuestion(question, it) } },
+                    onClick = {
+                        val resp = draftResponse ?: return@Button
+                        viewModel.submitPracticeQuestion(question, resp)
+                    },
                     enabled = draftResponse != null,
                     modifier = Modifier.weight(1f)
                 ) {
@@ -366,9 +618,21 @@ private fun ActiveSessionView(viewModel: SecForgeViewModel) {
                 Button(onClick = { viewModel.moveToQuestion(idx + 1) }, modifier = Modifier.weight(1f)) {
                     Text("Next Question")
                 }
-            } else {
-                Button(onClick = { viewModel.finishActiveSession() }, modifier = Modifier.weight(1f)) {
-                    Text(if (isPractice) "Finish Practice" else "Submit Exam")
+            }
+
+            if (idx == sessionState.questions.lastIndex && (!isPractice || isLocked)) {
+                Button(
+                    onClick = { viewModel.finishActiveSession() },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(if (isPractice) "See Results" else "Submit Exam")
+                }
+            } else if (!isPractice) {
+                OutlinedButton(
+                    onClick = { viewModel.finishActiveSession() },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Finish Exam")
                 }
             }
         }
@@ -489,10 +753,10 @@ private fun QuestionInteractionCard(
 
         is QuestionPayload.Matching -> {
             val mappings = (currentResponse as? UserResponse.MatchedMap)?.mappings.orEmpty()
-            val targets = remember(payload) { payload.pairs.map { it.target }.shuffled() }
+            val targets = remember(payload) { payload.pairs.map { it.target } }
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 payload.pairs.forEach { pair ->
-                    val chosen = mappings[pair.id] ?: "Tap to cycle match..."
+                    val chosen = mappings[pair.id] ?: "Tap card to cycle match..."
                     Card(
                         modifier = Modifier.fillMaxWidth().clickable(enabled = enabled) {
                             val nextIdx = (targets.indexOf(mappings[pair.id]) + 1) % targets.size
@@ -546,7 +810,11 @@ private fun ResultsView(summary: SessionSummary, sessionId: String, viewModel: S
         item {
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(if (summary.passed) "STATUS: PASS" else "STATUS: NEEDS IMPROVEMENT", fontWeight = FontWeight.Bold, color = if (summary.passed) Color(0xFF10B981) else MaterialTheme.colorScheme.error)
+                    Text(
+                        if (summary.passed) "STATUS: PASS" else "STATUS: NEEDS IMPROVEMENT",
+                        fontWeight = FontWeight.Bold,
+                        color = if (summary.passed) Color(0xFF10B981) else MaterialTheme.colorScheme.error
+                    )
                     Text("Score: ${summary.scorePercent}% (${summary.correctCount} / ${summary.totalQuestions})", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     Text("Time Used: ${summary.timeUsedSeconds / 60}m ${summary.timeUsedSeconds % 60}s")
                 }
@@ -575,6 +843,11 @@ private fun ResultsView(summary: SessionSummary, sessionId: String, viewModel: S
         item {
             Button(onClick = { viewModel.openReview(sessionId) }, modifier = Modifier.fillMaxWidth()) {
                 Text("Review Every Question")
+            }
+        }
+        item {
+            OutlinedButton(onClick = { viewModel.navigateHome() }, modifier = Modifier.fillMaxWidth()) {
+                Text("Back to Home")
             }
         }
     }
