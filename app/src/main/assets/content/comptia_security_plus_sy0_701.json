@@ -1,0 +1,164 @@
+{
+  "certification": {
+    "id": "cert_comptia_secplus",
+    "vendor": "CompTIA",
+    "name": "CompTIA Security+ (SY0-701) Preparation",
+    "shortName": "Security+",
+    "description": "Validate foundational cybersecurity skills across threats, architecture, security operations, and governance.",
+    "version": "SY0-701",
+    "isActive": true
+  },
+  "blueprint": {
+    "id": "exam_sy0_701",
+    "certificationId": "cert_comptia_secplus",
+    "examCode": "SY0-701",
+    "title": "Security+ Practice Exam Simulation",
+    "questionCount": 90,
+    "durationSeconds": 5400,
+    "passingScorePercent": 83,
+    "allowBackNavigation": true,
+    "disclaimer": "Independent educational exam simulation developed by Epic Shinobi based on published SY0-701 objectives. Not affiliated with or endorsed by CompTIA."
+  },
+  "domains": [
+    { "id": "dom_sec_1", "examId": "exam_sy0_701", "code": "1.0", "name": "General Security Concepts", "weightPercent": 12, "sortOrder": 1 },
+    { "id": "dom_sec_2", "examId": "exam_sy0_701", "code": "2.0", "name": "Threats, Vulnerabilities, and Mitigations", "weightPercent": 22, "sortOrder": 2 },
+    { "id": "dom_sec_3", "examId": "exam_sy0_701", "code": "3.0", "name": "Security Architecture", "weightPercent": 18, "sortOrder": 3 },
+    { "id": "dom_sec_4", "examId": "exam_sy0_701", "code": "4.0", "name": "Security Operations", "weightPercent": 28, "sortOrder": 4 },
+    { "id": "dom_sec_5", "examId": "exam_sy0_701", "code": "5.0", "name": "Security Program Management and Oversight", "weightPercent": 20, "sortOrder": 5 }
+  ],
+  "questions": [
+    {
+      "id": "q_sec_001",
+      "examId": "exam_sy0_701",
+      "domainId": "dom_sec_1",
+      "objectiveCode": "1.2",
+      "topicTag": "Zero Trust Architecture",
+      "stem": "A financial organization is migrating from a legacy perimeter firewall model to Zero Trust Architecture. Which control plane principle ensures every access request is evaluated dynamically regardless of network location?",
+      "payload": {
+        "type": "single_choice",
+        "options": [
+          { "id": "a", "text": "Implicit trust based on internal RFC 1918 subnet membership" },
+          { "id": "b", "text": "Continuous policy decision and enforcement per session" },
+          { "id": "c", "text": "Static VLAN segmentation with perimeter VPN concentrators" },
+          { "id": "d", "text": "MAC address filtering on core distribution switches" }
+        ],
+        "correctOptionId": "b"
+      },
+      "explanation": "Zero Trust eliminates implicit trust based on network location. Every request must be continuously verified by a Policy Engine / Policy Decision Point (PDP) and enforced by a Policy Enforcement Point (PEP) using identity, device posture, and context.",
+      "distractorBreakdown": "A and C rely on perimeter/location trust; D is easily spoofed and lacks identity/posture verification.",
+      "difficultyLevel": 2,
+      "referenceTag": "NIST SP 800-207"
+    },
+    {
+      "id": "q_sec_002",
+      "examId": "exam_sy0_701",
+      "domainId": "dom_sec_2",
+      "objectiveCode": "2.4",
+      "topicTag": "Application Vulnerabilities",
+      "stem": "A security engineer reviews a web application where user-supplied search input is concatenated directly into a database query string, allowing attackers to extract password hashes. Which TWO mitigations best remediate this vulnerability?",
+      "payload": {
+        "type": "multiple_response",
+        "options": [
+          { "id": "a", "text": "Implement parameterized queries (prepared statements)" },
+          { "id": "b", "text": "Encode output using HTML entity encoding" },
+          { "id": "c", "text": "Enforce strict server-side input validation and least-privilege DB accounts" },
+          { "id": "d", "text": "Enable Cross-Origin Resource Sharing (CORS) headers" },
+          { "id": "e", "text": "Disable HTTP TRACE methods on the web server" }
+        ],
+        "correctOptionIds": ["a", "c"],
+        "requiredSelections": 2
+      },
+      "explanation": "Parameterized queries separate SQL code from user-supplied data so the database never interprets input as executable SQL commands. Combining this with strict input validation and least-privilege DB permissions limits blast radius.",
+      "distractorBreakdown": "B mitigates Cross-Site Scripting (XSS), not SQL Injection. D and E address cross-origin requests and HTTP verb hardening.",
+      "difficultyLevel": 2,
+      "referenceTag": "OWASP Top 10 A03"
+    },
+    {
+      "id": "q_sec_003",
+      "examId": "exam_sy0_701",
+      "domainId": "dom_sec_3",
+      "objectiveCode": "3.2",
+      "topicTag": "Network Infrastructure & Ports",
+      "stem": "Match each secure network service with its standard default TCP transport port.",
+      "payload": {
+        "type": "matching",
+        "pairs": [
+          { "id": "p1", "prompt": "SSH (Secure Shell)", "target": "TCP 22" },
+          { "id": "p2", "prompt": "LDAPS (LDAP over TLS)", "target": "TCP 636" },
+          { "id": "p3", "prompt": "Syslog over TLS", "target": "TCP 6514" },
+          { "id": "p4", "prompt": "HTTPS", "target": "TCP 443" }
+        ]
+      },
+      "explanation": "SSH uses TCP 22, LDAPS uses TCP 636 (replacing cleartext TCP 389), Secure Syslog uses TCP 6514 (replacing UDP 514), and HTTPS uses TCP 443.",
+      "difficultyLevel": 1,
+      "referenceTag": "IANA Service Name and Port Registry"
+    },
+    {
+      "id": "q_sec_004",
+      "examId": "exam_sy0_701",
+      "domainId": "dom_sec_4",
+      "objectiveCode": "4.8",
+      "topicTag": "Incident Response Lifecycle",
+      "stem": "Arrange the NIST incident response lifecycle phases in the proper chronological execution order from initial readiness to post-incident review.",
+      "payload": {
+        "type": "ordering",
+        "items": [
+          { "id": "step_3", "text": "Containment, Eradication, and Recovery" },
+          { "id": "step_1", "text": "Preparation" },
+          { "id": "step_4", "text": "Post-Incident Activity (Lessons Learned)" },
+          { "id": "step_2", "text": "Detection and Analysis" }
+        ],
+        "correctOrderIds": ["step_1", "step_2", "step_3", "step_4"]
+      },
+      "explanation": "NIST SP 800-61 defines the four primary incident handling phases in order: Preparation -> Detection and Analysis -> Containment, Eradication, and Recovery -> Post-Incident Activity.",
+      "difficultyLevel": 1,
+      "referenceTag": "NIST SP 800-61 Rev. 2"
+    },
+    {
+      "id": "q_sec_005",
+      "examId": "exam_sy0_701",
+      "domainId": "dom_sec_4",
+      "objectiveCode": "4.4",
+      "topicTag": "SIEM Log Analysis (PBQ)",
+      "stem": "PERFORMANCE-BASED SCENARIO: Review the authentication and egress firewall log snippet below. Select the TWO log entries that indicate an active credential-stuffing compromise followed by command-and-control (C2) beaconing.",
+      "exhibitText": "Host: FIN-SRV-04 (10.20.14.8) | Timezone: UTC",
+      "payload": {
+        "type": "log_analysis_pbq",
+        "exhibitTitle": "SIEM Security Event Stream",
+        "logLines": [
+          { "id": "l1", "text": "08:11:02Z | 10.20.14.8 -> 10.20.1.10:53 | DNS Query: corp.internal.local | ALLOW" },
+          { "id": "l2", "text": "08:14:19Z | 185.220.101.44 -> 10.20.14.8:443 | 142 Failed Logins (user: svc_backup) then 1 SUCCESS | ALLOW" },
+          { "id": "l3", "text": "08:15:00Z | 10.20.14.8 -> 10.20.2.50:445 | SMB Scheduled Backup Job | ALLOW" },
+          { "id": "l4", "text": "08:16:45Z | 10.20.14.8 -> 198.51.100.77:8443 | Outbound PowerShell EncodedCommand Beacon (60s interval) | ALLOW" }
+        ],
+        "suspiciousLineIds": ["l2", "l4"]
+      },
+      "explanation": "Log L2 shows 142 rapid failed logins against a service account from an external IP followed by a successful authentication (credential stuffing compromise). Log L4 shows periodic outbound traffic over non-standard port 8443 associated with an encoded PowerShell process, indicating C2 beaconing.",
+      "distractorBreakdown": "L1 is routine internal DNS resolution; L3 is expected internal SMB backup traffic.",
+      "difficultyLevel": 3,
+      "referenceTag": "SOC Log Analysis"
+    },
+    {
+      "id": "q_sec_006",
+      "examId": "exam_sy0_701",
+      "domainId": "dom_sec_5",
+      "objectiveCode": "5.2",
+      "topicTag": "Risk Management",
+      "stem": "An organization determines that upgrading legacy manufacturing controllers would cost $450,000, whereas the annualized loss expectancy (ALE) from a potential disruption is $12,000. Management formally documents the risk and elects not to purchase additional controls. Which risk response strategy is being applied?",
+      "payload": {
+        "type": "single_choice",
+        "options": [
+          { "id": "a", "text": "Risk transference" },
+          { "id": "b", "text": "Risk avoidance" },
+          { "id": "c", "text": "Risk acceptance" },
+          { "id": "d", "text": "Risk mitigation" }
+        ],
+        "correctOptionId": "c"
+      },
+      "explanation": "Risk acceptance occurs when leadership consciously acknowledges an identified risk without taking further action because the cost of mitigation ($450,000) significantly exceeds the expected financial impact ($12,000 ALE).",
+      "distractorBreakdown": "Transference shifts financial liability (e.g., cyber insurance); avoidance stops the risky activity altogether; mitigation implements controls to reduce likelihood or impact.",
+      "difficultyLevel": 2,
+      "referenceTag": "ISO/IEC 27005"
+    }
+  ]
+}
