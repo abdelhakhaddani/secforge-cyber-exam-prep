@@ -22,11 +22,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.epicshinobi.secforge.cybersec.exam.prep.core.model.*
 
-private enum class BottomTab(val label: String) {
-    HOME("Home"),
-    CERTS("Certifications"),
-    REVIEW("Weak & Saved"),
-    HISTORY("History")
+private val CorrectGreen = Color(0xFF10B981)
+private val IncorrectRed = Color(0xFFEF4444)
+
+private enum class BottomTab {
+    HOME, CERTS, REVIEW, HISTORY
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -34,17 +34,6 @@ private enum class BottomTab(val label: String) {
 fun SecForgeRootScreen(viewModel: SecForgeViewModel = hiltViewModel()) {
     val route by viewModel.route.collectAsState()
     var selectedTab by remember { mutableStateOf(BottomTab.HOME) }
-
-    LaunchedEffect(route) {
-        if (route is ScreenRoute.Home &&
-            selectedTab != BottomTab.HOME &&
-            selectedTab != BottomTab.CERTS &&
-            selectedTab != BottomTab.REVIEW &&
-            selectedTab != BottomTab.HISTORY
-        ) {
-            selectedTab = BottomTab.HOME
-        }
-    }
 
     Scaffold(
         topBar = {
@@ -114,7 +103,6 @@ fun SecForgeRootScreen(viewModel: SecForgeViewModel = hiltViewModel()) {
                     }
                 }
                 is ScreenRoute.CertDetail -> CertificationDetailView(viewModel)
-                is ScreenRoute.ExamBriefing -> ExamBriefingView(viewModel)
                 is ScreenRoute.ActiveSession -> ActiveSessionView(viewModel)
                 is ScreenRoute.Results -> ResultsView(current.summary, current.sessionId, viewModel)
                 is ScreenRoute.Review -> ReviewQuestionsView(viewModel)
@@ -146,8 +134,8 @@ private fun HomeDashboard(viewModel: SecForgeViewModel, onBrowseCerts: () -> Uni
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("CONTINUE SESSION", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                            Text("In-progress ${active.mode.replace('_', ' ')}", style = MaterialTheme.typography.titleMedium)
+                            Text("CONTINUE WHERE YOU LEFT OFF", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            Text("Question ${active.currentIndex + 1} • ${active.mode.replace('_', ' ')}", style = MaterialTheme.typography.titleMedium)
                         }
                         Button(onClick = { viewModel.openSession(active.id) }) {
                             Text("Resume")
@@ -199,8 +187,8 @@ private fun CertificationsListTab(viewModel: SecForgeViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Text("All Available Certifications", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text("Select any track to practice individual domains or launch a timed exam simulation.", style = MaterialTheme.typography.bodySmall)
+            Text("All Certifications (${certs.size})", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text("Select any certification to launch Practice Mode or Exam Simulation.", style = MaterialTheme.typography.bodySmall)
         }
         items(certs) { cert ->
             CertificationCardItem(cert = cert, onClick = { viewModel.openCertification(cert.id) })
@@ -222,8 +210,8 @@ private fun CertificationCardItem(cert: Certification, onClick: () -> Unit) {
             }
             Text(cert.description, style = MaterialTheme.typography.bodyMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AssistChip(onClick = onClick, label = { Text("Practice Domains") })
-                AssistChip(onClick = onClick, label = { Text("Exam Simulation") })
+                AssistChip(onClick = onClick, label = { Text("Practice Mode") })
+                AssistChip(onClick = onClick, label = { Text("Exam Mode") })
             }
         }
     }
@@ -235,36 +223,39 @@ private fun WeakAndSavedTab(viewModel: SecForgeViewModel) {
     val bookmarkedIds by viewModel.bookmarkedIds.collectAsState()
     val certs by viewModel.certifications.collectAsState()
 
-    Column(
+    LazyColumn(
         modifier = Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Weak Areas & Saved Bank", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Missed Questions Pool: ${missedIds.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text("Questions you answered incorrectly are queued here until you master them.")
-                Button(
-                    onClick = { viewModel.startMissedQuestionsPractice("exam_sy0_701") },
-                    enabled = missedIds.isNotEmpty(),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Practice Missed Questions (${missedIds.size})")
+        item {
+            Text("Weak Areas & Saved Bank", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        }
+        item {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Missed Questions Pool: ${missedIds.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Questions you answered incorrectly are saved here until you answer them correctly.")
+                    Button(
+                        onClick = { viewModel.startMissedQuestionsPractice("exam_sy0_701") },
+                        enabled = missedIds.isNotEmpty(),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Practice Missed Questions (${missedIds.size})")
+                    }
                 }
             }
         }
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Bookmarked Questions: ${bookmarkedIds.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text("Tap the bookmark icon during any Practice or Exam session to save tricky questions for later review.")
+        item {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Bookmarked Questions: ${bookmarkedIds.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Tap the bookmark icon during any Practice or Exam session to save questions for review.")
+                }
             }
         }
-        if (certs.isNotEmpty()) {
-            Text("Jump to Track:", fontWeight = FontWeight.SemiBold)
-            certs.forEach { cert ->
-                OutlinedButton(onClick = { viewModel.openCertification(cert.id) }, modifier = Modifier.fillMaxWidth()) {
-                    Text(cert.name)
-                }
+        items(certs) { cert ->
+            OutlinedButton(onClick = { viewModel.openCertification(cert.id) }, modifier = Modifier.fillMaxWidth()) {
+                Text("Open ${cert.name}")
             }
         }
     }
@@ -278,12 +269,12 @@ private fun HistoryTab(viewModel: SecForgeViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Text("My Exams & Practice History", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text("Completed Tests & Practice", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         }
         if (completed.isEmpty()) {
             item {
                 Card(modifier = Modifier.fillMaxWidth()) {
-                    Text("No completed sessions yet. Finish a Practice or Exam Simulation to see your score history here.", modifier = Modifier.padding(16.dp))
+                    Text("No completed sessions yet. Finish a Practice or Exam Simulation to see your score and weak domains here.", modifier = Modifier.padding(16.dp))
                 }
             }
         }
@@ -298,13 +289,13 @@ private fun HistoryTab(viewModel: SecForgeViewModel) {
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(session.mode.replace('_', ' '), fontWeight = FontWeight.Bold)
-                        Text("Exam ID: ${session.examId}", style = MaterialTheme.typography.bodySmall)
+                        Text("Exam: ${session.examId} • Tap to Review", style = MaterialTheme.typography.bodySmall)
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         Text("${session.scorePercent ?: 0}%", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text(
                             if (session.passed == true) "PASS" else "NEEDS WORK",
-                            color = if (session.passed == true) Color(0xFF10B981) else MaterialTheme.colorScheme.error,
+                            color = if (session.passed == true) CorrectGreen else IncorrectRed,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold
                         )
@@ -327,94 +318,143 @@ private fun StatChipCard(label: String, value: String, modifier: Modifier = Modi
 
 @Composable
 private fun CertificationDetailView(viewModel: SecForgeViewModel) {
+    val cert by viewModel.selectedCert.collectAsState()
     val blueprint by viewModel.selectedBlueprint.collectAsState()
     val domains by viewModel.selectedDomains.collectAsState()
-    val missedIds by viewModel.missedIds.collectAsState()
+    val savedPractice by viewModel.savedPracticeSession.collectAsState()
+    val savedExam by viewModel.savedExamSession.collectAsState()
     val bp = blueprint ?: return
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item {
-            Text(bp.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text("Exam Code: ${bp.examCode} • Passing Target: ${bp.passingScorePercent}%", style = MaterialTheme.typography.bodyMedium)
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                Button(
-                    onClick = { viewModel.startPractice(bp.id, null, 20) },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("Quick Practice")
-                }
-                OutlinedButton(
-                    onClick = { viewModel.openExamBriefing(bp.id) },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("Take Exam")
-                }
-            }
-            if (missedIds.isNotEmpty()) {
-                Spacer(Modifier.height(8.dp))
-                FilledTonalButton(
-                    onClick = { viewModel.startMissedQuestionsPractice(bp.id) },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Review Missed Questions (${missedIds.size})")
-                }
-            }
-        }
-
-        item {
-            Text("Exam Domains & Weighting", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        }
-
-        items(domains) { domain ->
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier.padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("${domain.code} ${domain.name}", fontWeight = FontWeight.SemiBold)
-                        Text("Official Weight: ${domain.weightPercent}%", style = MaterialTheme.typography.bodySmall)
-                    }
-                    Button(onClick = { viewModel.startPractice(bp.id, domain.id, 10) }) {
-                        Text("Practice")
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ExamBriefingView(viewModel: SecForgeViewModel) {
-    val blueprint by viewModel.selectedBlueprint.collectAsState()
-    val bp = blueprint ?: return
-
-    Column(
-        modifier = Modifier.fillMaxSize().padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Certification Exam Simulation", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Exam Code: ${bp.examCode}", fontWeight = FontWeight.Bold)
-                Text("Official Blueprint Questions: ${bp.questionCount} (scaled to current local question bank)")
-                Text("Time Limit: ${bp.durationSeconds / 60} minutes")
-                Text("Passing Score: ${bp.passingScorePercent}%")
-                Text("Mode Rules: Answers are hidden during the exam. Tap any question number in the Grid Navigator or tap Submit Exam at any time.")
+        item {
+            Text(cert?.name ?: bp.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text("Exam Code: ${bp.examCode} • Passing Score: ${bp.passingScorePercent}% • Time: ${bp.durationSeconds / 60} mins", style = MaterialTheme.typography.bodyMedium)
+        }
+
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Quiz, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Practice Mode (All Topics)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    }
+                    Text(
+                        "Go through all questions across every section. Instant green/red feedback on every click, live score tracking, and auto-saved progress.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+
+                    if (savedPractice != null) {
+                        val answeredCount = savedPractice!!.answers.values.count { it.isSubmitted }
+                        val correctCount = savedPractice!!.answers.values.count { it.isCorrect == true }
+                        Surface(
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = "Saved Progress: Q${savedPractice!!.session.currentIndex + 1}/${savedPractice!!.questions.size} • Live Score: $correctCount/$answeredCount",
+                                modifier = Modifier.padding(10.dp),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            Button(
+                                onClick = { viewModel.startOrResetPractice(bp.id, forceNew = false) },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Continue")
+                            }
+                            OutlinedButton(
+                                onClick = { viewModel.startOrResetPractice(bp.id, forceNew = true) },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Reset & Redo")
+                            }
+                        }
+                    } else {
+                        Button(
+                            onClick = { viewModel.startOrResetPractice(bp.id, forceNew = true) },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Start Practice Mode")
+                        }
+                    }
+                }
             }
         }
-        Text(bp.disclaimer, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
-        Spacer(Modifier.weight(1f))
-        Button(
-            onClick = { viewModel.startExam(bp.id) },
-            modifier = Modifier.fillMaxWidth().height(52.dp)
-        ) {
-            Text("START EXAM SIMULATION", fontWeight = FontWeight.Bold)
+
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Timer, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Realistic Exam Simulation", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    }
+                    Text(
+                        "Timed simulation covering all certification domains. Answers are graded at the end with full domain breakdown and weak-area diagnosis.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+
+                    if (savedExam != null) {
+                        val answeredCount = savedExam!!.answers.values.count { it.userResponseJson != null }
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = "In-Progress Exam: Q${savedExam!!.session.currentIndex + 1}/${savedExam!!.questions.size} ($answeredCount answered)",
+                                modifier = Modifier.padding(10.dp),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            Button(
+                                onClick = { viewModel.startOrResetExam(bp.id, forceNew = false) },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Resume Exam")
+                            }
+                            OutlinedButton(
+                                onClick = { viewModel.startOrResetExam(bp.id, forceNew = true) },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Reset Exam")
+                            }
+                        }
+                    } else {
+                        Button(
+                            onClick = { viewModel.startOrResetExam(bp.id, forceNew = true) },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Start Exam Simulation")
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            Text("Blueprint Sections Included", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(6.dp))
+            domains.forEach { d ->
+                Text("• ${d.code} ${d.name} (${d.weightPercent}%)", style = MaterialTheme.typography.bodySmall)
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(bp.disclaimer, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
         }
     }
 }
@@ -432,7 +472,7 @@ private fun ActiveSessionView(viewModel: SecForgeViewModel) {
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Loading question bank...", style = MaterialTheme.typography.titleMedium)
+            Text("No questions loaded for this session.", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(12.dp))
             Button(onClick = { viewModel.navigateHome() }) { Text("Back to Home") }
         }
@@ -441,6 +481,7 @@ private fun ActiveSessionView(viewModel: SecForgeViewModel) {
 
     val idx = sessionState.session.currentIndex.coerceIn(0, sessionState.questions.lastIndex)
     val question = sessionState.questions[idx]
+    val domainInfo = sessionState.domains.firstOrNull { it.id == question.domainId }
     val answerRecord = sessionState.answers[question.id]
     val isPractice = sessionState.session.mode == SessionMode.PRACTICE.name
     val isLocked = isPractice && (answerRecord?.isSubmitted == true)
@@ -455,6 +496,10 @@ private fun ActiveSessionView(viewModel: SecForgeViewModel) {
     }
     var draftResponse by remember(question.id, initialDraft) { mutableStateOf(initialDraft) }
     var showNavigatorDialog by remember { mutableStateOf(false) }
+
+    val liveSubmittedCount = sessionState.answers.values.count { it.isSubmitted }
+    val liveCorrectCount = sessionState.answers.values.count { it.isCorrect == true }
+    val liveScorePct = if (liveSubmittedCount > 0) ((liveCorrectCount.toDouble() / liveSubmittedCount) * 100).toInt() else 0
 
     if (showNavigatorDialog) {
         AlertDialog(
@@ -492,7 +537,7 @@ private fun ActiveSessionView(viewModel: SecForgeViewModel) {
                     showNavigatorDialog = false
                     viewModel.finishActiveSession()
                 }) {
-                    Text("Submit & Finish")
+                    Text("Finish & See Score")
                 }
             },
             dismissButton = {
@@ -512,16 +557,32 @@ private fun ActiveSessionView(viewModel: SecForgeViewModel) {
                 Spacer(Modifier.width(4.dp))
                 Text("Q ${idx + 1}/${sessionState.questions.size}", fontWeight = FontWeight.Bold)
             }
-            remainingSec?.let { sec ->
-                val mins = sec / 60
-                val remS = sec % 60
-                Text(
-                    text = "%02d:%02d".format(mins, remS),
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold,
-                    color = if (sec < 300) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
-                )
+
+            if (isPractice) {
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Text(
+                        text = "Score: $liveCorrectCount/$liveSubmittedCount ($liveScorePct%)",
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            } else {
+                remainingSec?.let { sec ->
+                    val mins = sec / 60
+                    val remS = sec % 60
+                    Text(
+                        text = "%02d:%02d".format(mins, remS),
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        color = if (sec < 300) IncorrectRed else MaterialTheme.colorScheme.primary
+                    )
+                }
             }
+
             Row {
                 IconButton(onClick = { viewModel.toggleBookmark(question.id) }) {
                     Icon(
@@ -541,12 +602,27 @@ private fun ActiveSessionView(viewModel: SecForgeViewModel) {
             }
         }
 
-        Spacer(Modifier.height(6.dp))
+        LinearProgressIndicator(
+            progress = { (idx + 1).toFloat() / sessionState.questions.size.toFloat() },
+            modifier = Modifier.fillMaxWidth().height(4.dp)
+        )
+
+        Spacer(Modifier.height(10.dp))
 
         LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
-                Text("${question.topicTag} • ${question.difficulty.label}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.height(4.dp))
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    shape = RoundedCornerShape(6.dp)
+                ) {
+                    Text(
+                        text = "Section: ${domainInfo?.code ?: ""} ${domainInfo?.name ?: "Core"} • ${question.topicTag}",
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
                 Text(question.stem, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                 question.exhibitText?.let { exhibit ->
                     Spacer(Modifier.height(8.dp))
@@ -560,10 +636,15 @@ private fun ActiveSessionView(viewModel: SecForgeViewModel) {
                 QuestionInteractionCard(
                     payload = question.payload,
                     currentResponse = draftResponse,
+                    showFeedbackColors = isLocked,
                     enabled = !isLocked,
                     onResponseChanged = { newResp ->
                         draftResponse = newResp
-                        if (!isPractice) {
+                        if (isPractice) {
+                            if (question.payload is QuestionPayload.SingleChoice || question.payload is QuestionPayload.TrueFalse) {
+                                viewModel.submitPracticeQuestion(question, newResp)
+                            }
+                        } else {
                             viewModel.selectAnswerDraft(question.id, newResp)
                         }
                     }
@@ -575,14 +656,15 @@ private fun ActiveSessionView(viewModel: SecForgeViewModel) {
                     val wasCorrect = answerRecord?.isCorrect == true
                     Card(
                         colors = CardDefaults.cardColors(
-                            containerColor = if (wasCorrect) Color(0xFF064E3B).copy(alpha = 0.25f) else MaterialTheme.colorScheme.error.copy(alpha = 0.18f)
-                        )
+                            containerColor = if (wasCorrect) CorrectGreen.copy(alpha = 0.16f) else IncorrectRed.copy(alpha = 0.16f)
+                        ),
+                        border = BorderStroke(1.dp, if (wasCorrect) CorrectGreen else IncorrectRed)
                     ) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
                                 if (wasCorrect) "✓ CORRECT" else "✕ INCORRECT",
                                 fontWeight = FontWeight.Bold,
-                                color = if (wasCorrect) Color(0xFF10B981) else MaterialTheme.colorScheme.error
+                                color = if (wasCorrect) CorrectGreen else IncorrectRed
                             )
                             Text(question.explanation, style = MaterialTheme.typography.bodyMedium)
                             question.distractorBreakdown?.let {
@@ -597,13 +679,16 @@ private fun ActiveSessionView(viewModel: SecForgeViewModel) {
         Spacer(Modifier.height(10.dp))
 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (!isPractice && idx > 0) {
+            if (idx > 0) {
                 OutlinedButton(onClick = { viewModel.moveToQuestion(idx - 1) }, modifier = Modifier.weight(1f)) {
                     Text("Prev")
                 }
             }
 
-            if (isPractice && !isLocked) {
+            if (isPractice && !isLocked &&
+                question.payload !is QuestionPayload.SingleChoice &&
+                question.payload !is QuestionPayload.TrueFalse
+            ) {
                 Button(
                     onClick = {
                         val resp = draftResponse ?: return@Button
@@ -612,27 +697,27 @@ private fun ActiveSessionView(viewModel: SecForgeViewModel) {
                     enabled = draftResponse != null,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Submit Answer")
+                    Text("Check Answer")
                 }
             } else if (idx < sessionState.questions.lastIndex) {
                 Button(onClick = { viewModel.moveToQuestion(idx + 1) }, modifier = Modifier.weight(1f)) {
-                    Text("Next Question")
+                    Text("Next")
                 }
             }
 
-            if (idx == sessionState.questions.lastIndex && (!isPractice || isLocked)) {
+            if (idx == sessionState.questions.lastIndex) {
                 Button(
                     onClick = { viewModel.finishActiveSession() },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text(if (isPractice) "See Results" else "Submit Exam")
+                    Text(if (isPractice) "Finish & Score" else "Submit Exam")
                 }
             } else if (!isPractice) {
                 OutlinedButton(
                     onClick = { viewModel.finishActiveSession() },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Finish Exam")
+                    Text("Submit Exam")
                 }
             }
         }
@@ -643,6 +728,7 @@ private fun ActiveSessionView(viewModel: SecForgeViewModel) {
 private fun QuestionInteractionCard(
     payload: QuestionPayload,
     currentResponse: UserResponse?,
+    showFeedbackColors: Boolean,
     enabled: Boolean,
     onResponseChanged: (UserResponse) -> Unit
 ) {
@@ -651,9 +737,17 @@ private fun QuestionInteractionCard(
             val selected = (currentResponse as? UserResponse.Single)?.selectedOptionId
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 payload.options.forEach { opt ->
+                    val isSelected = selected == opt.id
+                    val isRightAnswer = opt.id == payload.correctOptionId
+                    val highlight = when {
+                        showFeedbackColors && isRightAnswer -> OptionHighlight.CORRECT_GREEN
+                        showFeedbackColors && isSelected && !isRightAnswer -> OptionHighlight.WRONG_RED
+                        isSelected -> OptionHighlight.SELECTED
+                        else -> OptionHighlight.NEUTRAL
+                    }
                     SelectableOptionRow(
                         text = opt.text,
-                        selected = selected == opt.id,
+                        highlight = highlight,
                         enabled = enabled,
                         onClick = { onResponseChanged(UserResponse.Single(opt.id)) }
                     )
@@ -663,13 +757,21 @@ private fun QuestionInteractionCard(
 
         is QuestionPayload.MultipleResponse -> {
             val selectedSet = (currentResponse as? UserResponse.Multiple)?.selectedOptionIds?.toSet().orEmpty()
+            val correctSet = payload.correctOptionIds.toSet()
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Select ${payload.requiredSelections} answers:", style = MaterialTheme.typography.labelMedium)
                 payload.options.forEach { opt ->
                     val isChecked = opt.id in selectedSet
+                    val isRight = opt.id in correctSet
+                    val highlight = when {
+                        showFeedbackColors && isRight -> OptionHighlight.CORRECT_GREEN
+                        showFeedbackColors && isChecked && !isRight -> OptionHighlight.WRONG_RED
+                        isChecked -> OptionHighlight.SELECTED
+                        else -> OptionHighlight.NEUTRAL
+                    }
                     SelectableOptionRow(
                         text = opt.text,
-                        selected = isChecked,
+                        highlight = highlight,
                         enabled = enabled,
                         onClick = {
                             val updated = if (isChecked) selectedSet - opt.id else selectedSet + opt.id
@@ -683,20 +785,39 @@ private fun QuestionInteractionCard(
         is QuestionPayload.TrueFalse -> {
             val selected = (currentResponse as? UserResponse.BooleanChoice)?.answer
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SelectableOptionRow("True", selected == true, enabled) { onResponseChanged(UserResponse.BooleanChoice(true)) }
-                SelectableOptionRow("False", selected == false, enabled) { onResponseChanged(UserResponse.BooleanChoice(false)) }
+                listOf(true to "True", false to "False").forEach { (boolVal, label) ->
+                    val isSelected = selected == boolVal
+                    val isRight = payload.correctAnswer == boolVal
+                    val highlight = when {
+                        showFeedbackColors && isRight -> OptionHighlight.CORRECT_GREEN
+                        showFeedbackColors && isSelected && !isRight -> OptionHighlight.WRONG_RED
+                        isSelected -> OptionHighlight.SELECTED
+                        else -> OptionHighlight.NEUTRAL
+                    }
+                    SelectableOptionRow(label, highlight, enabled) {
+                        onResponseChanged(UserResponse.BooleanChoice(boolVal))
+                    }
+                }
             }
         }
 
         is QuestionPayload.LogAnalysisPbq -> {
             val selectedSet = (currentResponse as? UserResponse.Multiple)?.selectedOptionIds?.toSet().orEmpty()
+            val suspiciousSet = payload.suspiciousLineIds.toSet()
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(payload.exhibitTitle, fontWeight = FontWeight.Bold)
                 payload.logLines.forEach { line ->
                     val isSelected = line.id in selectedSet
+                    val isRight = line.id in suspiciousSet
+                    val highlight = when {
+                        showFeedbackColors && isRight -> OptionHighlight.CORRECT_GREEN
+                        showFeedbackColors && isSelected && !isRight -> OptionHighlight.WRONG_RED
+                        isSelected -> OptionHighlight.SELECTED
+                        else -> OptionHighlight.NEUTRAL
+                    }
                     SelectableOptionRow(
                         text = line.text,
-                        selected = isSelected,
+                        highlight = highlight,
                         enabled = enabled,
                         monospace = true,
                         onClick = {
@@ -713,10 +834,16 @@ private fun QuestionInteractionCard(
                 ?: payload.items.map { it.id }
             val itemMap = payload.items.associateBy { it.id }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Use Up/Down arrows to set the proper order:", style = MaterialTheme.typography.labelMedium)
+                Text("Use Up/Down arrows to arrange in the right order:", style = MaterialTheme.typography.labelMedium)
                 currentOrder.forEachIndexed { index, id ->
                     val item = itemMap[id] ?: return@forEachIndexed
-                    Card(border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                    val positionCorrect = showFeedbackColors && payload.correctOrderIds.getOrNull(index) == id
+                    val borderColor = when {
+                        showFeedbackColors && positionCorrect -> CorrectGreen
+                        showFeedbackColors && !positionCorrect -> IncorrectRed
+                        else -> MaterialTheme.colorScheme.outlineVariant
+                    }
+                    Card(border = BorderStroke(if (showFeedbackColors) 2.dp else 1.dp, borderColor)) {
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -757,7 +884,14 @@ private fun QuestionInteractionCard(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 payload.pairs.forEach { pair ->
                     val chosen = mappings[pair.id] ?: "Tap card to cycle match..."
+                    val isRight = showFeedbackColors && mappings[pair.id] == pair.target
+                    val borderColor = when {
+                        showFeedbackColors && isRight -> CorrectGreen
+                        showFeedbackColors && !isRight -> IncorrectRed
+                        else -> MaterialTheme.colorScheme.outlineVariant
+                    }
                     Card(
+                        border = BorderStroke(if (showFeedbackColors) 2.dp else 1.dp, borderColor),
                         modifier = Modifier.fillMaxWidth().clickable(enabled = enabled) {
                             val nextIdx = (targets.indexOf(mappings[pair.id]) + 1) % targets.size
                             val updated = mappings + (pair.id to targets[nextIdx])
@@ -775,34 +909,62 @@ private fun QuestionInteractionCard(
     }
 }
 
+private enum class OptionHighlight {
+    NEUTRAL, SELECTED, CORRECT_GREEN, WRONG_RED
+}
+
 @Composable
 private fun SelectableOptionRow(
     text: String,
-    selected: Boolean,
+    highlight: OptionHighlight,
     enabled: Boolean,
     monospace: Boolean = false,
     onClick: () -> Unit
 ) {
+    val borderColor = when (highlight) {
+        OptionHighlight.CORRECT_GREEN -> CorrectGreen
+        OptionHighlight.WRONG_RED -> IncorrectRed
+        OptionHighlight.SELECTED -> MaterialTheme.colorScheme.primary
+        OptionHighlight.NEUTRAL -> MaterialTheme.colorScheme.outlineVariant
+    }
+    val bgColor = when (highlight) {
+        OptionHighlight.CORRECT_GREEN -> CorrectGreen.copy(alpha = 0.22f)
+        OptionHighlight.WRONG_RED -> IncorrectRed.copy(alpha = 0.22f)
+        OptionHighlight.SELECTED -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+        OptionHighlight.NEUTRAL -> MaterialTheme.colorScheme.surface
+    }
+
     Surface(
         modifier = Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick),
         shape = RoundedCornerShape(10.dp),
-        border = BorderStroke(
-            width = if (selected) 2.dp else 1.dp,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-        ),
-        color = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f) else MaterialTheme.colorScheme.surface
+        border = BorderStroke(width = if (highlight != OptionHighlight.NEUTRAL) 2.dp else 1.dp, color = borderColor),
+        color = bgColor
     ) {
-        Text(
-            text = text,
+        Row(
             modifier = Modifier.padding(14.dp),
-            fontFamily = if (monospace) FontFamily.Monospace else FontFamily.Default,
-            style = if (monospace) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium
-        )
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = text,
+                modifier = Modifier.weight(1f),
+                fontFamily = if (monospace) FontFamily.Monospace else FontFamily.Default,
+                style = if (monospace) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium
+            )
+            if (highlight == OptionHighlight.CORRECT_GREEN) {
+                Icon(Icons.Default.CheckCircle, contentDescription = "Correct", tint = CorrectGreen)
+            } else if (highlight == OptionHighlight.WRONG_RED) {
+                Icon(Icons.Default.Cancel, contentDescription = "Incorrect", tint = IncorrectRed)
+            }
+        }
     }
 }
 
 @Composable
 private fun ResultsView(summary: SessionSummary, sessionId: String, viewModel: SecForgeViewModel) {
+    val loaded by viewModel.loadedSession.collectAsState()
+    val examId = loaded?.session?.examId
+
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -813,7 +975,7 @@ private fun ResultsView(summary: SessionSummary, sessionId: String, viewModel: S
                     Text(
                         if (summary.passed) "STATUS: PASS" else "STATUS: NEEDS IMPROVEMENT",
                         fontWeight = FontWeight.Bold,
-                        color = if (summary.passed) Color(0xFF10B981) else MaterialTheme.colorScheme.error
+                        color = if (summary.passed) CorrectGreen else IncorrectRed
                     )
                     Text("Score: ${summary.scorePercent}% (${summary.correctCount} / ${summary.totalQuestions})", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     Text("Time Used: ${summary.timeUsedSeconds / 60}m ${summary.timeUsedSeconds % 60}s")
@@ -822,27 +984,60 @@ private fun ResultsView(summary: SessionSummary, sessionId: String, viewModel: S
         }
 
         item {
-            Text("Performance by Domain", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text("Section Breakdown (Focus Areas)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         }
 
         items(summary.domainBreakdowns) { dom ->
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("${dom.domainCode} ${dom.domainName}", modifier = Modifier.weight(1f))
-                    Text("${dom.accuracyPercent}%", fontWeight = FontWeight.Bold)
+            val needsFocus = dom.accuracyPercent < summary.passingScorePercent
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                border = if (needsFocus) BorderStroke(1.dp, IncorrectRed) else null
+            ) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("${dom.domainCode} ${dom.domainName}", fontWeight = FontWeight.SemiBold)
+                        if (needsFocus) {
+                            Text("Focus needed here", style = MaterialTheme.typography.labelSmall, color = IncorrectRed)
+                        }
+                    }
+                    Text(
+                        "${dom.accuracyPercent}%",
+                        fontWeight = FontWeight.Bold,
+                        color = if (needsFocus) IncorrectRed else CorrectGreen
+                    )
                 }
             }
         }
 
         if (summary.weakTopics.isNotEmpty()) {
             item {
-                Text("Recommended Study Topics: ${summary.weakTopics.joinToString()}", color = MaterialTheme.colorScheme.error)
+                Text("Topics to Review: ${summary.weakTopics.joinToString()}", color = IncorrectRed, style = MaterialTheme.typography.bodySmall)
             }
         }
 
         item {
             Button(onClick = { viewModel.openReview(sessionId) }, modifier = Modifier.fillMaxWidth()) {
                 Text("Review Every Question")
+            }
+        }
+        if (examId != null) {
+            item {
+                FilledTonalButton(
+                    onClick = {
+                        if (summary.mode == SessionMode.PRACTICE) {
+                            viewModel.startOrResetPractice(examId, forceNew = true)
+                        } else {
+                            viewModel.startOrResetExam(examId, forceNew = true)
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(if (summary.mode == SessionMode.PRACTICE) "Redo Practice From Start" else "Retake Exam Simulation")
+                }
             }
         }
         item {
@@ -864,14 +1059,15 @@ private fun ReviewQuestionsView(viewModel: SecForgeViewModel) {
     ) {
         items(state.questions.size) { i ->
             val q = state.questions[i]
+            val dom = state.domains.firstOrNull { it.id == q.domainId }
             val ans = state.answers[q.id]
             val correct = ans?.isCorrect == true
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        "Question #${i + 1} • ${if (correct) "CORRECT" else "INCORRECT"}",
+                        "Q#${i + 1} • ${dom?.name ?: "Section"} • ${if (correct) "CORRECT" else "INCORRECT"}",
                         fontWeight = FontWeight.Bold,
-                        color = if (correct) Color(0xFF10B981) else MaterialTheme.colorScheme.error
+                        color = if (correct) CorrectGreen else IncorrectRed
                     )
                     Text(q.stem, fontWeight = FontWeight.SemiBold)
                     Text("Explanation: ${q.explanation}", style = MaterialTheme.typography.bodySmall)
