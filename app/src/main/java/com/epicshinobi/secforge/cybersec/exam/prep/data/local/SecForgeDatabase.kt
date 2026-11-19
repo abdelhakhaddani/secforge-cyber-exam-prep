@@ -85,70 +85,74 @@ abstract class SecForgeDatabase : RoomDatabase() {
             if (isSeeded) return
             seedMutex.withLock {
                 if (isSeeded) return
-                val rawJson = context.assets
-                    .open("content/comptia_security_plus_sy0_701.json")
-                    .bufferedReader()
-                    .use { it.readText() }
+                runCatching {
+                    val rawJson = context.assets
+                        .open("content/comptia_security_plus_sy0_701.json")
+                        .bufferedReader()
+                        .use { it.readText() }
 
-                val bundle = json.decodeFromString<MultiPackBundleDto>(rawJson)
+                    val bundle = json.decodeFromString<MultiPackBundleDto>(rawJson)
 
-                for (pack in bundle.packs) {
-                    dao.seedContentPack(
-                        certifications = listOf(
-                            CertificationEntity(
-                                id = pack.certification.id,
-                                vendor = pack.certification.vendor,
-                                name = pack.certification.name,
-                                shortName = pack.certification.shortName,
-                                description = pack.certification.description,
-                                version = pack.certification.version,
-                                isActive = pack.certification.isActive
-                            )
-                        ),
-                        blueprints = listOf(
-                            ExamBlueprintEntity(
-                                id = pack.blueprint.id,
-                                certificationId = pack.blueprint.certificationId,
-                                examCode = pack.blueprint.examCode,
-                                title = pack.blueprint.title,
-                                questionCount = pack.blueprint.questionCount,
-                                durationSeconds = pack.blueprint.durationSeconds,
-                                passingScorePercent = pack.blueprint.passingScorePercent,
-                                allowBackNavigation = pack.blueprint.allowBackNavigation,
-                                disclaimer = pack.blueprint.disclaimer
-                            )
-                        ),
-                        domains = pack.domains.map {
-                            DomainEntity(
-                                id = it.id,
-                                examId = it.examId,
-                                code = it.code,
-                                name = it.name,
-                                weightPercent = it.weightPercent,
-                                sortOrder = it.sortOrder
-                            )
-                        },
-                        questions = pack.questions.map { q ->
-                            QuestionEntity(
-                                id = q.id,
-                                examId = q.examId,
-                                domainId = q.domainId,
-                                objectiveCode = q.objectiveCode,
-                                topicTag = q.topicTag,
-                                stem = q.stem,
-                                exhibitText = q.exhibitText,
-                                payloadJson = json.encodeToString(QuestionPayload.serializer(), q.payload),
-                                explanation = q.explanation,
-                                distractorBreakdown = q.distractorBreakdown,
-                                difficultyLevel = q.difficultyLevel,
-                                referenceTag = q.referenceTag,
-                                version = q.version,
-                                isActive = q.isActive
-                            )
-                        }
-                    )
+                    for (pack in bundle.packs) {
+                        dao.seedContentPack(
+                            certifications = listOf(
+                                CertificationEntity(
+                                    id = pack.certification.id,
+                                    vendor = pack.certification.vendor,
+                                    name = pack.certification.name,
+                                    shortName = pack.certification.shortName,
+                                    description = pack.certification.description,
+                                    version = pack.certification.version,
+                                    isActive = pack.certification.isActive
+                                )
+                            ),
+                            blueprints = listOf(
+                                ExamBlueprintEntity(
+                                    id = pack.blueprint.id,
+                                    certificationId = pack.blueprint.certificationId,
+                                    examCode = pack.blueprint.examCode,
+                                    title = pack.blueprint.title,
+                                    questionCount = pack.blueprint.questionCount,
+                                    durationSeconds = pack.blueprint.durationSeconds,
+                                    passingScorePercent = pack.blueprint.passingScorePercent,
+                                    allowBackNavigation = pack.blueprint.allowBackNavigation,
+                                    disclaimer = pack.blueprint.disclaimer
+                                )
+                            ),
+                            domains = pack.domains.map {
+                                DomainEntity(
+                                    id = it.id,
+                                    examId = it.examId,
+                                    code = it.code,
+                                    name = it.name,
+                                    weightPercent = it.weightPercent,
+                                    sortOrder = it.sortOrder
+                                )
+                            },
+                            questions = pack.questions.map { q ->
+                                QuestionEntity(
+                                    id = q.id,
+                                    examId = q.examId,
+                                    domainId = q.domainId,
+                                    objectiveCode = q.objectiveCode,
+                                    topicTag = q.topicTag,
+                                    stem = q.stem,
+                                    exhibitText = q.exhibitText,
+                                    payloadJson = json.encodeToString(QuestionPayload.serializer(), q.payload),
+                                    explanation = q.explanation,
+                                    distractorBreakdown = q.distractorBreakdown,
+                                    difficultyLevel = q.difficultyLevel,
+                                    referenceTag = q.referenceTag,
+                                    version = q.version,
+                                    isActive = q.isActive
+                                )
+                            }
+                        )
+                    }
+                    isSeeded = true
+                }.onFailure {
+                    it.printStackTrace()
                 }
-                isSeeded = true
             }
         }
     }
