@@ -1,164 +1,439 @@
 {
-  "certification": {
-    "id": "cert_comptia_secplus",
-    "vendor": "CompTIA",
-    "name": "CompTIA Security+ (SY0-701) Preparation",
-    "shortName": "Security+",
-    "description": "Validate foundational cybersecurity skills across threats, architecture, security operations, and governance.",
-    "version": "SY0-701",
-    "isActive": true
-  },
-  "blueprint": {
-    "id": "exam_sy0_701",
-    "certificationId": "cert_comptia_secplus",
-    "examCode": "SY0-701",
-    "title": "Security+ Practice Exam Simulation",
-    "questionCount": 90,
-    "durationSeconds": 5400,
-    "passingScorePercent": 83,
-    "allowBackNavigation": true,
-    "disclaimer": "Independent educational exam simulation developed by Epic Shinobi based on published SY0-701 objectives. Not affiliated with or endorsed by CompTIA."
-  },
-  "domains": [
-    { "id": "dom_sec_1", "examId": "exam_sy0_701", "code": "1.0", "name": "General Security Concepts", "weightPercent": 12, "sortOrder": 1 },
-    { "id": "dom_sec_2", "examId": "exam_sy0_701", "code": "2.0", "name": "Threats, Vulnerabilities, and Mitigations", "weightPercent": 22, "sortOrder": 2 },
-    { "id": "dom_sec_3", "examId": "exam_sy0_701", "code": "3.0", "name": "Security Architecture", "weightPercent": 18, "sortOrder": 3 },
-    { "id": "dom_sec_4", "examId": "exam_sy0_701", "code": "4.0", "name": "Security Operations", "weightPercent": 28, "sortOrder": 4 },
-    { "id": "dom_sec_5", "examId": "exam_sy0_701", "code": "5.0", "name": "Security Program Management and Oversight", "weightPercent": 20, "sortOrder": 5 }
-  ],
-  "questions": [
+  "packs": [
     {
-      "id": "q_sec_001",
-      "examId": "exam_sy0_701",
-      "domainId": "dom_sec_1",
-      "objectiveCode": "1.2",
-      "topicTag": "Zero Trust Architecture",
-      "stem": "A financial organization is migrating from a legacy perimeter firewall model to Zero Trust Architecture. Which control plane principle ensures every access request is evaluated dynamically regardless of network location?",
-      "payload": {
-        "type": "single_choice",
-        "options": [
-          { "id": "a", "text": "Implicit trust based on internal RFC 1918 subnet membership" },
-          { "id": "b", "text": "Continuous policy decision and enforcement per session" },
-          { "id": "c", "text": "Static VLAN segmentation with perimeter VPN concentrators" },
-          { "id": "d", "text": "MAC address filtering on core distribution switches" }
-        ],
-        "correctOptionId": "b"
+      "certification": {
+        "id": "cert_comptia_secplus",
+        "vendor": "CompTIA",
+        "name": "CompTIA Security+ (SY0-701)",
+        "shortName": "Security+",
+        "description": "Core cybersecurity skills: threats, architecture, security operations, and governance.",
+        "version": "SY0-701",
+        "isActive": true
       },
-      "explanation": "Zero Trust eliminates implicit trust based on network location. Every request must be continuously verified by a Policy Engine / Policy Decision Point (PDP) and enforced by a Policy Enforcement Point (PEP) using identity, device posture, and context.",
-      "distractorBreakdown": "A and C rely on perimeter/location trust; D is easily spoofed and lacks identity/posture verification.",
-      "difficultyLevel": 2,
-      "referenceTag": "NIST SP 800-207"
+      "blueprint": {
+        "id": "exam_sy0_701",
+        "certificationId": "cert_comptia_secplus",
+        "examCode": "SY0-701",
+        "title": "Security+ Exam Simulation",
+        "questionCount": 90,
+        "durationSeconds": 5400,
+        "passingScorePercent": 83,
+        "allowBackNavigation": true,
+        "disclaimer": "Independent preparation simulation by Epic Shinobi. Not affiliated with CompTIA."
+      },
+      "domains": [
+        { "id": "dom_sec_1", "examId": "exam_sy0_701", "code": "1.0", "name": "General Security Concepts", "weightPercent": 12, "sortOrder": 1 },
+        { "id": "dom_sec_2", "examId": "exam_sy0_701", "code": "2.0", "name": "Threats, Vulnerabilities, and Mitigations", "weightPercent": 22, "sortOrder": 2 },
+        { "id": "dom_sec_3", "examId": "exam_sy0_701", "code": "3.0", "name": "Security Architecture", "weightPercent": 18, "sortOrder": 3 },
+        { "id": "dom_sec_4", "examId": "exam_sy0_701", "code": "4.0", "name": "Security Operations", "weightPercent": 28, "sortOrder": 4 },
+        { "id": "dom_sec_5", "examId": "exam_sy0_701", "code": "5.0", "name": "Security Program Management and Oversight", "weightPercent": 20, "sortOrder": 5 }
+      ],
+      "questions": [
+        {
+          "id": "q_sec_001",
+          "examId": "exam_sy0_701",
+          "domainId": "dom_sec_1",
+          "objectiveCode": "1.2",
+          "topicTag": "Zero Trust Architecture",
+          "stem": "A financial organization is migrating from a legacy perimeter firewall model to Zero Trust Architecture. Which control plane principle ensures every access request is evaluated dynamically regardless of network location?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "Implicit trust based on internal RFC 1918 subnet membership" },
+              { "id": "b", "text": "Continuous policy decision and enforcement per session" },
+              { "id": "c", "text": "Static VLAN segmentation with perimeter VPN concentrators" },
+              { "id": "d", "text": "MAC address filtering on core distribution switches" }
+            ],
+            "correctOptionId": "b"
+          },
+          "explanation": "Zero Trust eliminates implicit trust based on network location. Every request must be continuously verified by a Policy Engine / Policy Decision Point (PDP) and enforced by a Policy Enforcement Point (PEP).",
+          "distractorBreakdown": "A and C rely on perimeter/location trust; D is easily spoofed.",
+          "difficultyLevel": 2,
+          "referenceTag": "NIST SP 800-207"
+        },
+        {
+          "id": "q_sec_002",
+          "examId": "exam_sy0_701",
+          "domainId": "dom_sec_2",
+          "objectiveCode": "2.4",
+          "topicTag": "Application Vulnerabilities",
+          "stem": "A web application concatenates user search input directly into a SQL query string, allowing attackers to dump password hashes. Which TWO mitigations best remediate this vulnerability?",
+          "payload": {
+            "type": "multiple_response",
+            "options": [
+              { "id": "a", "text": "Implement parameterized queries (prepared statements)" },
+              { "id": "b", "text": "Encode output using HTML entity encoding" },
+              { "id": "c", "text": "Enforce server-side input validation and least-privilege DB accounts" },
+              { "id": "d", "text": "Enable Cross-Origin Resource Sharing (CORS) headers" }
+            ],
+            "correctOptionIds": ["a", "c"],
+            "requiredSelections": 2
+          },
+          "explanation": "Parameterized queries separate SQL code from user data so input is never executed as SQL commands. Least-privilege DB accounts restrict blast radius.",
+          "distractorBreakdown": "B prevents XSS; D controls cross-origin browser requests.",
+          "difficultyLevel": 2,
+          "referenceTag": "OWASP Top 10 A03"
+        },
+        {
+          "id": "q_sec_003",
+          "examId": "exam_sy0_701",
+          "domainId": "dom_sec_3",
+          "objectiveCode": "3.2",
+          "topicTag": "Secure Ports & Protocols",
+          "stem": "Match each secure network service with its standard default TCP transport port.",
+          "payload": {
+            "type": "matching",
+            "pairs": [
+              { "id": "p1", "prompt": "SSH (Secure Shell)", "target": "TCP 22" },
+              { "id": "p2", "prompt": "LDAPS (LDAP over TLS)", "target": "TCP 636" },
+              { "id": "p3", "prompt": "Syslog over TLS", "target": "TCP 6514" },
+              { "id": "p4", "prompt": "HTTPS", "target": "TCP 443" }
+            ]
+          },
+          "explanation": "SSH uses TCP 22, LDAPS uses TCP 636, Secure Syslog uses TCP 6514, and HTTPS uses TCP 443.",
+          "difficultyLevel": 1,
+          "referenceTag": "IANA Port Registry"
+        },
+        {
+          "id": "q_sec_004",
+          "examId": "exam_sy0_701",
+          "domainId": "dom_sec_4",
+          "objectiveCode": "4.8",
+          "topicTag": "Incident Response Lifecycle",
+          "stem": "Arrange the NIST incident response lifecycle phases in the proper chronological order.",
+          "payload": {
+            "type": "ordering",
+            "items": [
+              { "id": "step_3", "text": "Containment, Eradication, and Recovery" },
+              { "id": "step_1", "text": "Preparation" },
+              { "id": "step_4", "text": "Post-Incident Activity (Lessons Learned)" },
+              { "id": "step_2", "text": "Detection and Analysis" }
+            ],
+            "correctOrderIds": ["step_1", "step_2", "step_3", "step_4"]
+          },
+          "explanation": "NIST SP 800-61 order: Preparation -> Detection and Analysis -> Containment, Eradication, and Recovery -> Post-Incident Activity.",
+          "difficultyLevel": 1,
+          "referenceTag": "NIST SP 800-61"
+        },
+        {
+          "id": "q_sec_005",
+          "examId": "exam_sy0_701",
+          "domainId": "dom_sec_4",
+          "objectiveCode": "4.4",
+          "topicTag": "SIEM Log Analysis (PBQ)",
+          "stem": "PERFORMANCE-BASED SCENARIO: Select the TWO log entries indicating a credential-stuffing compromise followed by C2 beaconing.",
+          "exhibitText": "Host: FIN-SRV-04 (10.20.14.8) | UTC",
+          "payload": {
+            "type": "log_analysis_pbq",
+            "exhibitTitle": "SIEM Security Event Stream",
+            "logLines": [
+              { "id": "l1", "text": "08:11:02Z | 10.20.14.8 -> 10.20.1.10:53 | DNS Query: corp.internal.local | ALLOW" },
+              { "id": "l2", "text": "08:14:19Z | 185.220.101.44 -> 10.20.14.8:443 | 142 Failed Logins (svc_backup) then 1 SUCCESS | ALLOW" },
+              { "id": "l3", "text": "08:15:00Z | 10.20.14.8 -> 10.20.2.50:445 | SMB Scheduled Backup | ALLOW" },
+              { "id": "l4", "text": "08:16:45Z | 10.20.14.8 -> 198.51.100.77:8443 | Outbound PowerShell EncodedCommand Beacon | ALLOW" }
+            ],
+            "suspiciousLineIds": ["l2", "l4"]
+          },
+          "explanation": "L2 shows brute-force/credential stuffing succeeding against svc_backup; L4 shows outbound C2 beaconing over port 8443.",
+          "difficultyLevel": 3,
+          "referenceTag": "SOC Log Analysis"
+        },
+        {
+          "id": "q_sec_006",
+          "examId": "exam_sy0_701",
+          "domainId": "dom_sec_5",
+          "objectiveCode": "5.2",
+          "topicTag": "Risk Management",
+          "stem": "Upgrading legacy controllers costs $450,000 while the annualized loss expectancy (ALE) is $12,000. Leadership formally documents the risk without adding controls. Which strategy is this?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "Risk transference" },
+              { "id": "b", "text": "Risk avoidance" },
+              { "id": "c", "text": "Risk acceptance" },
+              { "id": "d", "text": "Risk mitigation" }
+            ],
+            "correctOptionId": "c"
+          },
+          "explanation": "Risk acceptance is chosen when mitigation cost exceeds expected loss (ALE).",
+          "difficultyLevel": 2,
+          "referenceTag": "ISO/IEC 27005"
+        }
+      ]
     },
     {
-      "id": "q_sec_002",
-      "examId": "exam_sy0_701",
-      "domainId": "dom_sec_2",
-      "objectiveCode": "2.4",
-      "topicTag": "Application Vulnerabilities",
-      "stem": "A security engineer reviews a web application where user-supplied search input is concatenated directly into a database query string, allowing attackers to extract password hashes. Which TWO mitigations best remediate this vulnerability?",
-      "payload": {
-        "type": "multiple_response",
-        "options": [
-          { "id": "a", "text": "Implement parameterized queries (prepared statements)" },
-          { "id": "b", "text": "Encode output using HTML entity encoding" },
-          { "id": "c", "text": "Enforce strict server-side input validation and least-privilege DB accounts" },
-          { "id": "d", "text": "Enable Cross-Origin Resource Sharing (CORS) headers" },
-          { "id": "e", "text": "Disable HTTP TRACE methods on the web server" }
-        ],
-        "correctOptionIds": ["a", "c"],
-        "requiredSelections": 2
+      "certification": {
+        "id": "cert_comptia_aplus",
+        "vendor": "CompTIA",
+        "name": "CompTIA A+ Core 1 & 2 (220-1101/1102)",
+        "shortName": "A+",
+        "description": "IT operational support: hardware, networking, mobile devices, OS troubleshooting, and security.",
+        "version": "220-1101",
+        "isActive": true
       },
-      "explanation": "Parameterized queries separate SQL code from user-supplied data so the database never interprets input as executable SQL commands. Combining this with strict input validation and least-privilege DB permissions limits blast radius.",
-      "distractorBreakdown": "B mitigates Cross-Site Scripting (XSS), not SQL Injection. D and E address cross-origin requests and HTTP verb hardening.",
-      "difficultyLevel": 2,
-      "referenceTag": "OWASP Top 10 A03"
+      "blueprint": {
+        "id": "exam_220_1101",
+        "certificationId": "cert_comptia_aplus",
+        "examCode": "220-1101",
+        "title": "A+ Core 1 Exam Simulation",
+        "questionCount": 90,
+        "durationSeconds": 5400,
+        "passingScorePercent": 75,
+        "allowBackNavigation": true,
+        "disclaimer": "Independent preparation simulation by Epic Shinobi. Not affiliated with CompTIA."
+      },
+      "domains": [
+        { "id": "dom_a_1", "examId": "exam_220_1101", "code": "1.0", "name": "Mobile Devices", "weightPercent": 15, "sortOrder": 1 },
+        { "id": "dom_a_2", "examId": "exam_220_1101", "code": "2.0", "name": "Networking", "weightPercent": 20, "sortOrder": 2 },
+        { "id": "dom_a_3", "examId": "exam_220_1101", "code": "3.0", "name": "Hardware", "weightPercent": 25, "sortOrder": 3 },
+        { "id": "dom_a_4", "examId": "exam_220_1101", "code": "4.0", "name": "Virtualization and Cloud Computing", "weightPercent": 11, "sortOrder": 4 },
+        { "id": "dom_a_5", "examId": "exam_220_1101", "code": "5.0", "name": "Hardware and Network Troubleshooting", "weightPercent": 29, "sortOrder": 5 }
+      ],
+      "questions": [
+        {
+          "id": "q_aplus_001",
+          "examId": "exam_220_1101",
+          "domainId": "dom_a_2",
+          "objectiveCode": "2.4",
+          "topicTag": "IP Addressing & APIPA",
+          "stem": "A workstation cannot reach the internet and `ipconfig` reports an IPv4 address of `169.254.18.42`. What is the most likely root cause?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "The workstation failed to reach a DHCP server and self-assigned an APIPA address" },
+              { "id": "b", "text": "The DNS forwarder is blocking port 53" },
+              { "id": "c", "text": "IPv6 neighbor discovery is disabled" },
+              { "id": "d", "text": "The default gateway MAC address expired in ARP cache" }
+            ],
+            "correctOptionId": "a"
+          },
+          "explanation": "169.254.0.0/16 is Automatic Private IP Addressing (APIPA), assigned when a Windows/macOS client receives no response from a DHCP server.",
+          "difficultyLevel": 1,
+          "referenceTag": "RFC 3927"
+        },
+        {
+          "id": "q_aplus_002",
+          "examId": "exam_220_1101",
+          "domainId": "dom_a_3",
+          "objectiveCode": "3.3",
+          "topicTag": "RAID Fault Tolerance",
+          "stem": "Which RAID level stripes data with distributed parity across at least three drives and tolerates a single drive failure?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "RAID 0" },
+              { "id": "b", "text": "RAID 1" },
+              { "id": "c", "text": "RAID 5" },
+              { "id": "d", "text": "RAID 10" }
+            ],
+            "correctOptionId": "c"
+          },
+          "explanation": "RAID 5 requires at least 3 disks, uses block-level striping with distributed parity, and survives one disk failure.",
+          "difficultyLevel": 1
+        }
+      ]
     },
     {
-      "id": "q_sec_003",
-      "examId": "exam_sy0_701",
-      "domainId": "dom_sec_3",
-      "objectiveCode": "3.2",
-      "topicTag": "Network Infrastructure & Ports",
-      "stem": "Match each secure network service with its standard default TCP transport port.",
-      "payload": {
-        "type": "matching",
-        "pairs": [
-          { "id": "p1", "prompt": "SSH (Secure Shell)", "target": "TCP 22" },
-          { "id": "p2", "prompt": "LDAPS (LDAP over TLS)", "target": "TCP 636" },
-          { "id": "p3", "prompt": "Syslog over TLS", "target": "TCP 6514" },
-          { "id": "p4", "prompt": "HTTPS", "target": "TCP 443" }
-        ]
+      "certification": {
+        "id": "cert_comptia_netplus",
+        "vendor": "CompTIA",
+        "name": "CompTIA Network+ (N10-009)",
+        "shortName": "Network+",
+        "description": "Enterprise networking architecture, routing, switching, wireless, and network troubleshooting.",
+        "version": "N10-009",
+        "isActive": true
       },
-      "explanation": "SSH uses TCP 22, LDAPS uses TCP 636 (replacing cleartext TCP 389), Secure Syslog uses TCP 6514 (replacing UDP 514), and HTTPS uses TCP 443.",
-      "difficultyLevel": 1,
-      "referenceTag": "IANA Service Name and Port Registry"
+      "blueprint": {
+        "id": "exam_n10_009",
+        "certificationId": "cert_comptia_netplus",
+        "examCode": "N10-009",
+        "title": "Network+ Exam Simulation",
+        "questionCount": 90,
+        "durationSeconds": 5400,
+        "passingScorePercent": 80,
+        "allowBackNavigation": true,
+        "disclaimer": "Independent preparation simulation by Epic Shinobi. Not affiliated with CompTIA."
+      },
+      "domains": [
+        { "id": "dom_net_1", "examId": "exam_n10_009", "code": "1.0", "name": "Networking Concepts", "weightPercent": 23, "sortOrder": 1 },
+        { "id": "dom_net_2", "examId": "exam_n10_009", "code": "2.0", "name": "Network Implementation", "weightPercent": 20, "sortOrder": 2 },
+        { "id": "dom_net_3", "examId": "exam_n10_009", "code": "3.0", "name": "Network Operations", "weightPercent": 19, "sortOrder": 3 },
+        { "id": "dom_net_4", "examId": "exam_n10_009", "code": "4.0", "name": "Network Security", "weightPercent": 14, "sortOrder": 4 },
+        { "id": "dom_net_5", "examId": "exam_n10_009", "code": "5.0", "name": "Network Troubleshooting", "weightPercent": 24, "sortOrder": 5 }
+      ],
+      "questions": [
+        {
+          "id": "q_net_001",
+          "examId": "exam_n10_009",
+          "domainId": "dom_net_1",
+          "objectiveCode": "1.4",
+          "topicTag": "Subnetting & CIDR",
+          "stem": "How many usable host IPv4 addresses are available in a `/26` subnet (`255.255.255.192`)?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "30" },
+              { "id": "b", "text": "62" },
+              { "id": "c", "text": "64" },
+              { "id": "d", "text": "126" }
+            ],
+            "correctOptionId": "b"
+          },
+          "explanation": "A /26 mask leaves 6 host bits (2^6 = 64 total addresses). Subtracting 1 network address and 1 broadcast address leaves 62 usable host IPs.",
+          "difficultyLevel": 2
+        }
+      ]
     },
     {
-      "id": "q_sec_004",
-      "examId": "exam_sy0_701",
-      "domainId": "dom_sec_4",
-      "objectiveCode": "4.8",
-      "topicTag": "Incident Response Lifecycle",
-      "stem": "Arrange the NIST incident response lifecycle phases in the proper chronological execution order from initial readiness to post-incident review.",
-      "payload": {
-        "type": "ordering",
-        "items": [
-          { "id": "step_3", "text": "Containment, Eradication, and Recovery" },
-          { "id": "step_1", "text": "Preparation" },
-          { "id": "step_4", "text": "Post-Incident Activity (Lessons Learned)" },
-          { "id": "step_2", "text": "Detection and Analysis" }
-        ],
-        "correctOrderIds": ["step_1", "step_2", "step_3", "step_4"]
+      "certification": {
+        "id": "cert_comptia_cysa",
+        "vendor": "CompTIA",
+        "name": "CompTIA CySA+ (CS0-003)",
+        "shortName": "CySA+",
+        "description": "Security operations, threat hunting, vulnerability management, and incident response.",
+        "version": "CS0-003",
+        "isActive": true
       },
-      "explanation": "NIST SP 800-61 defines the four primary incident handling phases in order: Preparation -> Detection and Analysis -> Containment, Eradication, and Recovery -> Post-Incident Activity.",
-      "difficultyLevel": 1,
-      "referenceTag": "NIST SP 800-61 Rev. 2"
+      "blueprint": {
+        "id": "exam_cs0_003",
+        "certificationId": "cert_comptia_cysa",
+        "examCode": "CS0-003",
+        "title": "CySA+ Analyst Simulation",
+        "questionCount": 85,
+        "durationSeconds": 9900,
+        "passingScorePercent": 83,
+        "allowBackNavigation": true,
+        "disclaimer": "Independent preparation simulation by Epic Shinobi. Not affiliated with CompTIA."
+      },
+      "domains": [
+        { "id": "dom_cysa_1", "examId": "exam_cs0_003", "code": "1.0", "name": "Security Operations", "weightPercent": 33, "sortOrder": 1 },
+        { "id": "dom_cysa_2", "examId": "exam_cs0_003", "code": "2.0", "name": "Vulnerability Management", "weightPercent": 30, "sortOrder": 2 },
+        { "id": "dom_cysa_3", "examId": "exam_cs0_003", "code": "3.0", "name": "Incident Response and Management", "weightPercent": 20, "sortOrder": 3 },
+        { "id": "dom_cysa_4", "examId": "exam_cs0_003", "code": "4.0", "name": "Reporting and Communication", "weightPercent": 17, "sortOrder": 4 }
+      ],
+      "questions": [
+        {
+          "id": "q_cysa_001",
+          "examId": "exam_cs0_003",
+          "domainId": "dom_cysa_2",
+          "objectiveCode": "2.2",
+          "topicTag": "CVSS v3.1 Prioritization",
+          "stem": "A SOC analyst must prioritize patching two servers with CVSS 9.8 vulnerabilities. Server A is an internet-facing payment gateway; Server B is an air-gapped lab test VM. Which factor drives prioritizing Server A first?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "Asset criticality and external attack surface exposure" },
+              { "id": "b", "text": "Alphabetical hostname ordering" },
+              { "id": "c", "text": "BIOS firmware build date" },
+              { "id": "d", "text": "Local disk fragmentation percentage" }
+            ],
+            "correctOptionId": "a"
+          },
+          "explanation": "Risk-based vulnerability management weighs CVSS base score alongside asset criticality, exposure (internet-facing vs. isolated), and active exploitability.",
+          "difficultyLevel": 2
+        }
+      ]
     },
     {
-      "id": "q_sec_005",
-      "examId": "exam_sy0_701",
-      "domainId": "dom_sec_4",
-      "objectiveCode": "4.4",
-      "topicTag": "SIEM Log Analysis (PBQ)",
-      "stem": "PERFORMANCE-BASED SCENARIO: Review the authentication and egress firewall log snippet below. Select the TWO log entries that indicate an active credential-stuffing compromise followed by command-and-control (C2) beaconing.",
-      "exhibitText": "Host: FIN-SRV-04 (10.20.14.8) | Timezone: UTC",
-      "payload": {
-        "type": "log_analysis_pbq",
-        "exhibitTitle": "SIEM Security Event Stream",
-        "logLines": [
-          { "id": "l1", "text": "08:11:02Z | 10.20.14.8 -> 10.20.1.10:53 | DNS Query: corp.internal.local | ALLOW" },
-          { "id": "l2", "text": "08:14:19Z | 185.220.101.44 -> 10.20.14.8:443 | 142 Failed Logins (user: svc_backup) then 1 SUCCESS | ALLOW" },
-          { "id": "l3", "text": "08:15:00Z | 10.20.14.8 -> 10.20.2.50:445 | SMB Scheduled Backup Job | ALLOW" },
-          { "id": "l4", "text": "08:16:45Z | 10.20.14.8 -> 198.51.100.77:8443 | Outbound PowerShell EncodedCommand Beacon (60s interval) | ALLOW" }
-        ],
-        "suspiciousLineIds": ["l2", "l4"]
+      "certification": {
+        "id": "cert_comptia_pentest",
+        "vendor": "CompTIA",
+        "name": "CompTIA PenTest+ (PT0-002)",
+        "shortName": "PenTest+",
+        "description": "Authorized penetration testing, scoping, reconnaissance, exploitation, and reporting.",
+        "version": "PT0-002",
+        "isActive": true
       },
-      "explanation": "Log L2 shows 142 rapid failed logins against a service account from an external IP followed by a successful authentication (credential stuffing compromise). Log L4 shows periodic outbound traffic over non-standard port 8443 associated with an encoded PowerShell process, indicating C2 beaconing.",
-      "distractorBreakdown": "L1 is routine internal DNS resolution; L3 is expected internal SMB backup traffic.",
-      "difficultyLevel": 3,
-      "referenceTag": "SOC Log Analysis"
+      "blueprint": {
+        "id": "exam_pt0_002",
+        "certificationId": "cert_comptia_pentest",
+        "examCode": "PT0-002",
+        "title": "PenTest+ Exam Simulation",
+        "questionCount": 85,
+        "durationSeconds": 9900,
+        "passingScorePercent": 83,
+        "allowBackNavigation": true,
+        "disclaimer": "Independent preparation simulation by Epic Shinobi. Not affiliated with CompTIA."
+      },
+      "domains": [
+        { "id": "dom_pt_1", "examId": "exam_pt0_002", "code": "1.0", "name": "Planning and Scoping", "weightPercent": 14, "sortOrder": 1 },
+        { "id": "dom_pt_2", "examId": "exam_pt0_002", "code": "2.0", "name": "Information Gathering and Vulnerability Scanning", "weightPercent": 22, "sortOrder": 2 },
+        { "id": "dom_pt_3", "examId": "exam_pt0_002", "code": "3.0", "name": "Attacks and Exploits", "weightPercent": 30, "sortOrder": 3 },
+        { "id": "dom_pt_4", "examId": "exam_pt0_002", "code": "4.0", "name": "Reporting and Communication", "weightPercent": 18, "sortOrder": 4 },
+        { "id": "dom_pt_5", "examId": "exam_pt0_002", "code": "5.0", "name": "Tools and Code Analysis", "weightPercent": 16, "sortOrder": 5 }
+      ],
+      "questions": [
+        {
+          "id": "q_pt_001",
+          "examId": "exam_pt0_002",
+          "domainId": "dom_pt_1",
+          "objectiveCode": "1.1",
+          "topicTag": "Rules of Engagement",
+          "stem": "During an authorized penetration test, a tester discovers an active ransomware binary already staged on a client file server. What should the tester do immediately?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "Pause testing on that host and immediately notify the designated client emergency contact" },
+              { "id": "b", "text": "Delete the binary to protect the client without telling them" },
+              { "id": "c", "text": "Continue exploiting adjacent domain controllers" },
+              { "id": "d", "text": "Post the sample hash on social media" }
+            ],
+            "correctOptionId": "a"
+          },
+          "explanation": "Discovering an active real-world compromise requires immediate escalation to the client's emergency contact per the Rules of Engagement (RoE) without altering forensic evidence.",
+          "difficultyLevel": 2
+        }
+      ]
     },
     {
-      "id": "q_sec_006",
-      "examId": "exam_sy0_701",
-      "domainId": "dom_sec_5",
-      "objectiveCode": "5.2",
-      "topicTag": "Risk Management",
-      "stem": "An organization determines that upgrading legacy manufacturing controllers would cost $450,000, whereas the annualized loss expectancy (ALE) from a potential disruption is $12,000. Management formally documents the risk and elects not to purchase additional controls. Which risk response strategy is being applied?",
-      "payload": {
-        "type": "single_choice",
-        "options": [
-          { "id": "a", "text": "Risk transference" },
-          { "id": "b", "text": "Risk avoidance" },
-          { "id": "c", "text": "Risk acceptance" },
-          { "id": "d", "text": "Risk mitigation" }
-        ],
-        "correctOptionId": "c"
+      "certification": {
+        "id": "cert_comptia_linux",
+        "vendor": "CompTIA",
+        "name": "CompTIA Linux+ (XK0-005)",
+        "shortName": "Linux+",
+        "description": "Linux system administration, permissions, systemd, networking, scripting, and hardening.",
+        "version": "XK0-005",
+        "isActive": true
       },
-      "explanation": "Risk acceptance occurs when leadership consciously acknowledges an identified risk without taking further action because the cost of mitigation ($450,000) significantly exceeds the expected financial impact ($12,000 ALE).",
-      "distractorBreakdown": "Transference shifts financial liability (e.g., cyber insurance); avoidance stops the risky activity altogether; mitigation implements controls to reduce likelihood or impact.",
-      "difficultyLevel": 2,
-      "referenceTag": "ISO/IEC 27005"
+      "blueprint": {
+        "id": "exam_xk0_005",
+        "certificationId": "cert_comptia_linux",
+        "examCode": "XK0-005",
+        "title": "Linux+ Exam Simulation",
+        "questionCount": 90,
+        "durationSeconds": 5400,
+        "passingScorePercent": 80,
+        "allowBackNavigation": true,
+        "disclaimer": "Independent preparation simulation by Epic Shinobi. Not affiliated with CompTIA."
+      },
+      "domains": [
+        { "id": "dom_lx_1", "examId": "exam_xk0_005", "code": "1.0", "name": "System Management", "weightPercent": 32, "sortOrder": 1 },
+        { "id": "dom_lx_2", "examId": "exam_xk0_005", "code": "2.0", "name": "Security", "weightPercent": 21, "sortOrder": 2 },
+        { "id": "dom_lx_3", "examId": "exam_xk0_005", "code": "3.0", "name": "Scripting, Containers, and Automation", "weightPercent": 19, "sortOrder": 3 },
+        { "id": "dom_lx_4", "examId": "exam_xk0_005", "code": "4.0", "name": "Troubleshooting", "weightPercent": 28, "sortOrder": 4 }
+      ],
+      "questions": [
+        {
+          "id": "q_lx_001",
+          "examId": "exam_xk0_005",
+          "domainId": "dom_lx_2",
+          "objectiveCode": "2.1",
+          "topicTag": "File Permissions",
+          "stem": "An administrator runs `chmod 640 /etc/app/secrets.conf`. What permissions are granted to the file owner, group, and others?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "Owner: read/write; Group: read-only; Others: no access" },
+              { "id": "b", "text": "Owner: read/write/execute; Group: read/write; Others: read-only" },
+              { "id": "c", "text": "Owner: read-only; Group: read/write; Others: no access" },
+              { "id": "d", "text": "Owner: read/write; Group: no access; Others: read-only" }
+            ],
+            "correctOptionId": "a"
+          },
+          "explanation": "Octal 6 = 4 (read) + 2 (write) for owner; 4 = read for group; 0 = no permissions for others.",
+          "difficultyLevel": 1
+        }
+      ]
     }
   ]
 }
