@@ -71,10 +71,6 @@ class SecForgeRepository @Inject constructor(
             .firstOrNull { it.status == SessionStatus.IN_PROGRESS.name }
     }
 
-    /**
-     * Starts or resets a full-certification Practice session containing ALL questions
-     * across every section (Hardware, Networking, Security, etc.), ordered cleanly.
-     */
     suspend fun startNewPracticeSession(
         examId: String,
         missedOnlyIds: Set<String>? = null
