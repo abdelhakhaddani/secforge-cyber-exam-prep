@@ -135,7 +135,7 @@ private fun HomeDashboard(viewModel: SecForgeViewModel, onBrowseCerts: () -> Uni
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text("CONTINUE WHERE YOU LEFT OFF", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                            Text("Question ${active.currentIndex + 1} •${active.mode.replace('_', ' ')}", style = MaterialTheme.typography.titleMedium)
+                            Text("Question ${active.currentIndex + 1} • ${active.mode.replace('_', ' ')}", style = MaterialTheme.typography.titleMedium)
                         }
                         Button(onClick = { viewModel.openSession(active.id) }) {
                             Text("Resume")
@@ -330,7 +330,7 @@ private fun CertificationDetailView(viewModel: SecForgeViewModel) {
     ) {
         item {
             Text(cert?.name ?: bp.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text("Exam Code: ${bp.examCode} • Passing Score: ${bp.passingScorePercent}\% • Time: ${bp.durationSeconds / 60} mins", style = MaterialTheme.typography.bodyMedium)
+            Text("Exam Code: ${bp.examCode} • Passing Score: ${bp.passingScorePercent}% • Time: ${bp.durationSeconds / 60} mins", style = MaterialTheme.typography.bodyMedium)
         }
 
         item {
@@ -837,7 +837,7 @@ private fun QuestionInteractionCard(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text("${index + 1}.${item.text}", modifier = Modifier.weight(1f))
+                            Text("${index + 1}. ${item.text}", modifier = Modifier.weight(1f))
                             Row {
                                 IconButton(
                                     enabled = enabled && index > 0,
@@ -942,4 +942,125 @@ private fun SelectableOptionRow(
             if (highlight == OptionHighlight.CORRECT_GREEN) {
                 Icon(Icons.Default.CheckCircle, contentDescription = "Correct", tint = CorrectGreen)
             } else if (highlight == OptionHighlight.WRONG_RED) {
-                Icon
+                Icon(Icons.Default.Cancel, contentDescription = "Incorrect", tint = IncorrectRed)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ResultsView(summary: SessionSummary, sessionId: String, viewModel: SecForgeViewModel) {
+    val loaded by viewModel.loadedSession.collectAsState()
+    val examId = loaded?.session?.examId
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        item {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        if (summary.passed) "STATUS: PASS" else "STATUS: NEEDS IMPROVEMENT",
+                        fontWeight = FontWeight.Bold,
+                        color = if (summary.passed) CorrectGreen else IncorrectRed
+                    )
+                    Text("Score: ${summary.scorePercent}% (${summary.correctCount} / ${summary.totalQuestions})", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text("Time Used: ${summary.timeUsedSeconds / 60}m ${summary.timeUsedSeconds % 60}s")
+                }
+            }
+        }
+
+        item {
+            Text("Section Breakdown (Focus Areas)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        }
+
+        items(summary.domainBreakdowns) { dom ->
+            val needsFocus = dom.accuracyPercent < summary.passingScorePercent
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                border = if (needsFocus) BorderStroke(1.dp, IncorrectRed) else null
+            ) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("${dom.domainCode} ${dom.domainName}", fontWeight = FontWeight.SemiBold)
+                        if (needsFocus) {
+                            Text("Focus needed here", style = MaterialTheme.typography.labelSmall, color = IncorrectRed)
+                        }
+                    }
+                    Text(
+                        "${dom.accuracyPercent}%",
+                        fontWeight = FontWeight.Bold,
+                        color = if (needsFocus) IncorrectRed else CorrectGreen
+                    )
+                }
+            }
+        }
+
+        if (summary.weakTopics.isNotEmpty()) {
+            item {
+                Text("Topics to Review: ${summary.weakTopics.joinToString()}", color = IncorrectRed, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+
+        item {
+            Button(onClick = { viewModel.openReview(sessionId) }, modifier = Modifier.fillMaxWidth()) {
+                Text("Review Every Question")
+            }
+        }
+        if (examId != null) {
+            item {
+                FilledTonalButton(
+                    onClick = {
+                        if (summary.mode == SessionMode.PRACTICE) {
+                            viewModel.startOrResetPractice(examId, forceNew = true)
+                        } else {
+                            viewModel.startOrResetExam(examId, forceNew = true)
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(if (summary.mode == SessionMode.PRACTICE) "Redo Practice From Start" else "Retake Exam Simulation")
+                }
+            }
+        }
+        item {
+            OutlinedButton(onClick = { viewModel.navigateHome() }, modifier = Modifier.fillMaxWidth()) {
+                Text("Back to Home")
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReviewQuestionsView(viewModel: SecForgeViewModel) {
+    val loaded by viewModel.loadedSession.collectAsState()
+    val state = loaded ?: return
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        items(state.questions.size) { i ->
+            val q = state.questions[i]
+            val dom = state.domains.firstOrNull { it.id == q.domainId }
+            val ans = state.answers[q.id]
+            val correct = ans?.isCorrect == true
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        "Q#${i + 1} • ${dom?.name ?: "Section"} • ${if (correct) "CORRECT" else "INCORRECT"}",
+                        fontWeight = FontWeight.Bold,
+                        color = if (correct) CorrectGreen else IncorrectRed
+                    )
+                    Text(q.stem, fontWeight = FontWeight.SemiBold)
+                    Text("Explanation: ${q.explanation}", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+    }
+}
