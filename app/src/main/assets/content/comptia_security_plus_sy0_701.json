@@ -6,7 +6,7 @@
         "vendor": "CompTIA",
         "name": "CompTIA Security+ (SY0-701)",
         "shortName": "Security+",
-        "description": "Core cybersecurity skills: threats, architecture, security operations, and governance.",
+        "description": "Threats, vulnerabilities, security architecture, operations, and governance.",
         "version": "SY0-701",
         "isActive": true
       },
@@ -26,7 +26,7 @@
         { "id": "dom_sec_2", "examId": "exam_sy0_701", "code": "2.0", "name": "Threats, Vulnerabilities, and Mitigations", "weightPercent": 22, "sortOrder": 2 },
         { "id": "dom_sec_3", "examId": "exam_sy0_701", "code": "3.0", "name": "Security Architecture", "weightPercent": 18, "sortOrder": 3 },
         { "id": "dom_sec_4", "examId": "exam_sy0_701", "code": "4.0", "name": "Security Operations", "weightPercent": 28, "sortOrder": 4 },
-        { "id": "dom_sec_5", "examId": "exam_sy0_701", "code": "5.0", "name": "Security Program Management and Oversight", "weightPercent": 20, "sortOrder": 5 }
+        { "id": "dom_sec_5", "examId": "exam_sy0_701", "code": "5.0", "name": "Security Program Management", "weightPercent": 20, "sortOrder": 5 }
       ],
       "questions": [
         {
@@ -46,10 +46,8 @@
             ],
             "correctOptionId": "b"
           },
-          "explanation": "Zero Trust eliminates implicit trust based on network location. Every request must be continuously verified by a Policy Engine / Policy Decision Point (PDP) and enforced by a Policy Enforcement Point (PEP).",
-          "distractorBreakdown": "A and C rely on perimeter/location trust; D is easily spoofed.",
-          "difficultyLevel": 2,
-          "referenceTag": "NIST SP 800-207"
+          "explanation": "Zero Trust eliminates implicit trust based on network location; every session is continuously verified by the Policy Decision Point and Policy Enforcement Point.",
+          "difficultyLevel": 2
         },
         {
           "id": "q_sec_002",
@@ -69,10 +67,8 @@
             "correctOptionIds": ["a", "c"],
             "requiredSelections": 2
           },
-          "explanation": "Parameterized queries separate SQL code from user data so input is never executed as SQL commands. Least-privilege DB accounts restrict blast radius.",
-          "distractorBreakdown": "B prevents XSS; D controls cross-origin browser requests.",
-          "difficultyLevel": 2,
-          "referenceTag": "OWASP Top 10 A03"
+          "explanation": "Parameterized queries separate SQL syntax from user input, and least-privilege DB accounts restrict blast radius.",
+          "difficultyLevel": 2
         },
         {
           "id": "q_sec_003",
@@ -91,8 +87,7 @@
             ]
           },
           "explanation": "SSH uses TCP 22, LDAPS uses TCP 636, Secure Syslog uses TCP 6514, and HTTPS uses TCP 443.",
-          "difficultyLevel": 1,
-          "referenceTag": "IANA Port Registry"
+          "difficultyLevel": 1
         },
         {
           "id": "q_sec_004",
@@ -111,17 +106,16 @@
             ],
             "correctOrderIds": ["step_1", "step_2", "step_3", "step_4"]
           },
-          "explanation": "NIST SP 800-61 order: Preparation -> Detection and Analysis -> Containment, Eradication, and Recovery -> Post-Incident Activity.",
-          "difficultyLevel": 1,
-          "referenceTag": "NIST SP 800-61"
+          "explanation": "NIST SP 800-61 phases in order: Preparation -> Detection & Analysis -> Containment, Eradication & Recovery -> Post-Incident Activity.",
+          "difficultyLevel": 1
         },
         {
           "id": "q_sec_005",
           "examId": "exam_sy0_701",
           "domainId": "dom_sec_4",
           "objectiveCode": "4.4",
-          "topicTag": "SIEM Log Analysis (PBQ)",
-          "stem": "PERFORMANCE-BASED SCENARIO: Select the TWO log entries indicating a credential-stuffing compromise followed by C2 beaconing.",
+          "topicTag": "SIEM Log Analysis",
+          "stem": "Review the firewall and authentication logs below. Select the TWO log entries indicating a credential-stuffing compromise followed by C2 beaconing.",
           "exhibitText": "Host: FIN-SRV-04 (10.20.14.8) | UTC",
           "payload": {
             "type": "log_analysis_pbq",
@@ -135,8 +129,7 @@
             "suspiciousLineIds": ["l2", "l4"]
           },
           "explanation": "L2 shows brute-force/credential stuffing succeeding against svc_backup; L4 shows outbound C2 beaconing over port 8443.",
-          "difficultyLevel": 3,
-          "referenceTag": "SOC Log Analysis"
+          "difficultyLevel": 3
         },
         {
           "id": "q_sec_006",
@@ -156,8 +149,87 @@
             "correctOptionId": "c"
           },
           "explanation": "Risk acceptance is chosen when mitigation cost exceeds expected loss (ALE).",
-          "difficultyLevel": 2,
-          "referenceTag": "ISO/IEC 27005"
+          "difficultyLevel": 2
+        },
+        {
+          "id": "q_sec_007",
+          "examId": "exam_sy0_701",
+          "domainId": "dom_sec_1",
+          "objectiveCode": "1.4",
+          "topicTag": "Cryptography & PKI",
+          "stem": "Which cryptographic property ensures that a sender cannot later deny having signed and transmitted a digital message?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "Confidentiality" },
+              { "id": "b", "text": "Non-repudiation" },
+              { "id": "c", "text": "Availability" },
+              { "id": "d", "text": "Obfuscation" }
+            ],
+            "correctOptionId": "b"
+          },
+          "explanation": "Digital signatures created with the sender's private key provide integrity, authentication, and non-repudiation.",
+          "difficultyLevel": 1
+        },
+        {
+          "id": "q_sec_008",
+          "examId": "exam_sy0_701",
+          "domainId": "dom_sec_2",
+          "objectiveCode": "2.2",
+          "topicTag": "Social Engineering",
+          "stem": "An attacker compromises a vendor's email thread and sends a fraudulent wire-transfer invoice specifically targeting the CFO. Which attack is this?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "Business Email Compromise (BEC) / Whaling" },
+              { "id": "b", "text": "Watering hole attack" },
+              { "id": "c", "text": "Credential spraying" },
+              { "id": "d", "text": "DNS cache poisoning" }
+            ],
+            "correctOptionId": "a"
+          },
+          "explanation": "BEC/Whaling targets high-value executives with tailored financial fraud requests.",
+          "difficultyLevel": 1
+        },
+        {
+          "id": "q_sec_009",
+          "examId": "exam_sy0_701",
+          "domainId": "dom_sec_3",
+          "objectiveCode": "3.4",
+          "topicTag": "Resilience & Recovery",
+          "stem": "Which recovery metric defines the maximum tolerable amount of data loss measured in time before a disaster occurs?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "Recovery Time Objective (RTO)" },
+              { "id": "b", "text": "Recovery Point Objective (RPO)" },
+              { "id": "c", "text": "Mean Time Between Failures (MTBF)" },
+              { "id": "d", "text": "Mean Time to Repair (MTTR)" }
+            ],
+            "correctOptionId": "b"
+          },
+          "explanation": "RPO determines backup frequency by defining how much data loss (in minutes/hours) the organization can sustain.",
+          "difficultyLevel": 1
+        },
+        {
+          "id": "q_sec_010",
+          "examId": "exam_sy0_701",
+          "domainId": "dom_sec_5",
+          "objectiveCode": "5.4",
+          "topicTag": "Compliance & Privacy",
+          "stem": "Under GDPR, which role determines the purposes and means of processing personal data?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "Data Controller" },
+              { "id": "b", "text": "Data Processor" },
+              { "id": "c", "text": "Data Custodian" },
+              { "id": "d", "text": "System Steward" }
+            ],
+            "correctOptionId": "a"
+          },
+          "explanation": "The Data Controller decides why and how personal data is processed; a Data Processor processes data on the controller's behalf.",
+          "difficultyLevel": 2
         }
       ]
     },
@@ -167,7 +239,7 @@
         "vendor": "CompTIA",
         "name": "CompTIA A+ Core 1 & 2 (220-1101/1102)",
         "shortName": "A+",
-        "description": "IT operational support: hardware, networking, mobile devices, OS troubleshooting, and security.",
+        "description": "Hardware, networking, mobile devices, OS troubleshooting, and operational security.",
         "version": "220-1101",
         "isActive": true
       },
@@ -175,7 +247,7 @@
         "id": "exam_220_1101",
         "certificationId": "cert_comptia_aplus",
         "examCode": "220-1101",
-        "title": "A+ Core 1 Exam Simulation",
+        "title": "A+ Core 1 & 2 Exam Simulation",
         "questionCount": 90,
         "durationSeconds": 5400,
         "passingScorePercent": 75,
@@ -186,8 +258,8 @@
         { "id": "dom_a_1", "examId": "exam_220_1101", "code": "1.0", "name": "Mobile Devices", "weightPercent": 15, "sortOrder": 1 },
         { "id": "dom_a_2", "examId": "exam_220_1101", "code": "2.0", "name": "Networking", "weightPercent": 20, "sortOrder": 2 },
         { "id": "dom_a_3", "examId": "exam_220_1101", "code": "3.0", "name": "Hardware", "weightPercent": 25, "sortOrder": 3 },
-        { "id": "dom_a_4", "examId": "exam_220_1101", "code": "4.0", "name": "Virtualization and Cloud Computing", "weightPercent": 11, "sortOrder": 4 },
-        { "id": "dom_a_5", "examId": "exam_220_1101", "code": "5.0", "name": "Hardware and Network Troubleshooting", "weightPercent": 29, "sortOrder": 5 }
+        { "id": "dom_a_4", "examId": "exam_220_1101", "code": "4.0", "name": "Virtualization & Cloud", "weightPercent": 11, "sortOrder": 4 },
+        { "id": "dom_a_5", "examId": "exam_220_1101", "code": "5.0", "name": "Troubleshooting", "weightPercent": 29, "sortOrder": 5 }
       ],
       "questions": [
         {
@@ -207,9 +279,8 @@
             ],
             "correctOptionId": "a"
           },
-          "explanation": "169.254.0.0/16 is Automatic Private IP Addressing (APIPA), assigned when a Windows/macOS client receives no response from a DHCP server.",
-          "difficultyLevel": 1,
-          "referenceTag": "RFC 3927"
+          "explanation": "169.254.0.0/16 is Automatic Private IP Addressing (APIPA), assigned when a client cannot contact a DHCP server.",
+          "difficultyLevel": 1
         },
         {
           "id": "q_aplus_002",
@@ -230,6 +301,166 @@
           },
           "explanation": "RAID 5 requires at least 3 disks, uses block-level striping with distributed parity, and survives one disk failure.",
           "difficultyLevel": 1
+        },
+        {
+          "id": "q_aplus_003",
+          "examId": "exam_220_1101",
+          "domainId": "dom_a_1",
+          "objectiveCode": "1.2",
+          "topicTag": "Laptop Display Hardware",
+          "stem": "A laptop screen displays a very faint image that is barely visible under a flashlight, while an external monitor works normally. Which component has most likely failed?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "Display backlight or inverter" },
+              { "id": "b", "text": "Wi-Fi antenna lead" },
+              { "id": "c", "text": "CMOS coin-cell battery" },
+              { "id": "d", "text": "Digitizer touchscreen cable" }
+            ],
+            "correctOptionId": "a"
+          },
+          "explanation": "A faint image visible under external light indicates the LCD panel is rendering pixels but the backlight is dead.",
+          "difficultyLevel": 1
+        },
+        {
+          "id": "q_aplus_004",
+          "examId": "exam_220_1101",
+          "domainId": "dom_a_3",
+          "objectiveCode": "3.5",
+          "topicTag": "Power Supplies",
+          "stem": "A desktop computer randomly reboots under heavy 3D gaming load after upgrading to a high-end GPU. Which hardware upgrade should be performed first?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "Install a higher-wattage PSU with dedicated PCIe 12V rails" },
+              { "id": "b", "text": "Replace the SATA data cable" },
+              { "id": "c", "text": "Disable XMP memory profiles" },
+              { "id": "d", "text": "Flash a legacy BIOS version" }
+            ],
+            "correctOptionId": "a"
+          },
+          "explanation": "Sudden reboots under GPU load point directly to insufficient PSU wattage or 12V rail overcurrent protection tripping.",
+          "difficultyLevel": 1
+        },
+        {
+          "id": "q_aplus_005",
+          "examId": "exam_220_1101",
+          "domainId": "dom_a_2",
+          "objectiveCode": "2.1",
+          "topicTag": "Network Ports",
+          "stem": "Which protocol and port combination is used by RDP (Remote Desktop Protocol) by default?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "TCP 3389" },
+              { "id": "b", "text": "UDP 161" },
+              { "id": "c", "text": "TCP 23" },
+              { "id": "d", "text": "TCP 445" }
+            ],
+            "correctOptionId": "a"
+          },
+          "explanation": "Microsoft Remote Desktop Protocol (RDP) listens on TCP/UDP port 3389.",
+          "difficultyLevel": 1
+        },
+        {
+          "id": "q_aplus_006",
+          "examId": "exam_220_1101",
+          "domainId": "dom_a_4",
+          "objectiveCode": "4.1",
+          "topicTag": "Cloud Service Models",
+          "stem": "A company wants to deploy custom web code without managing the underlying OS patches, runtime, or server hardware. Which cloud model fits best?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "PaaS (Platform as a Service)" },
+              { "id": "b", "text": "IaaS (Infrastructure as a Service)" },
+              { "id": "c", "text": "SaaS (Software as a Service)" },
+              { "id": "d", "text": "On-premises bare metal" }
+            ],
+            "correctOptionId": "a"
+          },
+          "explanation": "PaaS manages servers, OS, and runtime environments while the customer manages their application code and data.",
+          "difficultyLevel": 1
+        },
+        {
+          "id": "q_aplus_007",
+          "examId": "exam_220_1101",
+          "domainId": "dom_a_5",
+          "objectiveCode": "5.1",
+          "topicTag": "Troubleshooting Methodology",
+          "stem": "According to the CompTIA troubleshooting methodology, what should a technician do IMMEDIATELY after establishing a theory of probable cause?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "Test the theory to determine the cause" },
+              { "id": "b", "text": "Document findings, actions, and outcomes" },
+              { "id": "c", "text": "Verify full system functionality" },
+              { "id": "d", "text": "Establish a plan of action" }
+            ],
+            "correctOptionId": "a"
+          },
+          "explanation": "Step 3 is 'Test the theory to determine cause' before moving to Step 4 ('Establish a plan of action').",
+          "difficultyLevel": 1
+        },
+        {
+          "id": "q_aplus_008",
+          "examId": "exam_220_1101",
+          "domainId": "dom_a_3",
+          "objectiveCode": "3.4",
+          "topicTag": "Storage Interfaces",
+          "stem": "Which storage form factor and protocol delivers the highest sequential throughput directly over PCIe lanes?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "M.2 NVMe SSD" },
+              { "id": "b", "text": "2.5-inch SATA III SSD" },
+              { "id": "c", "text": "3.5-inch 7200 RPM HDD" },
+              { "id": "d", "text": "eMMC flash module" }
+            ],
+            "correctOptionId": "a"
+          },
+          "explanation": "M.2 NVMe drives communicate directly over PCIe lanes, bypassing legacy SATA 6 Gbps bottlenecks.",
+          "difficultyLevel": 1
+        },
+        {
+          "id": "q_aplus_009",
+          "examId": "exam_220_1101",
+          "domainId": "dom_a_2",
+          "objectiveCode": "2.7",
+          "topicTag": "Network Hardware",
+          "stem": "Which device injects electrical power onto an Ethernet cable to power a ceiling-mounted wireless access point?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "PoE Injector (802.3af/at)" },
+              { "id": "b", "text": "Patch panel" },
+              { "id": "c", "text": "Cable modem" },
+              { "id": "d", "text": "KVM switch" }
+            ],
+            "correctOptionId": "a"
+          },
+          "explanation": "Power over Ethernet (PoE) injectors or PoE switches supply DC power over twisted-pair Ethernet cabling.",
+          "difficultyLevel": 1
+        },
+        {
+          "id": "q_aplus_010",
+          "examId": "exam_220_1101",
+          "domainId": "dom_a_5",
+          "objectiveCode": "5.4",
+          "topicTag": "Printer Troubleshooting",
+          "stem": "A laser printer produces pages where the toner smears easily when touched. Which component is failing?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "Fuser assembly" },
+              { "id": "b", "text": "Pickup roller" },
+              { "id": "c", "text": "Separation pad" },
+              { "id": "d", "text": "Duplexer" }
+            ],
+            "correctOptionId": "a"
+          },
+          "explanation": "The fuser uses heat and pressure to bond toner permanently onto paper; a cold or failing fuser causes loose, smearing toner.",
+          "difficultyLevel": 1
         }
       ]
     },
@@ -239,7 +470,7 @@
         "vendor": "CompTIA",
         "name": "CompTIA Network+ (N10-009)",
         "shortName": "Network+",
-        "description": "Enterprise networking architecture, routing, switching, wireless, and network troubleshooting.",
+        "description": "Networking concepts, routing, switching, wireless, security, and troubleshooting.",
         "version": "N10-009",
         "isActive": true
       },
@@ -279,161 +510,98 @@
             ],
             "correctOptionId": "b"
           },
-          "explanation": "A /26 mask leaves 6 host bits (2^6 = 64 total addresses). Subtracting 1 network address and 1 broadcast address leaves 62 usable host IPs.",
+          "explanation": "A /26 mask leaves 6 host bits (2^6 = 64 total). Subtracting network and broadcast addresses yields 62 usable hosts.",
           "difficultyLevel": 2
-        }
-      ]
-    },
-    {
-      "certification": {
-        "id": "cert_comptia_cysa",
-        "vendor": "CompTIA",
-        "name": "CompTIA CySA+ (CS0-003)",
-        "shortName": "CySA+",
-        "description": "Security operations, threat hunting, vulnerability management, and incident response.",
-        "version": "CS0-003",
-        "isActive": true
-      },
-      "blueprint": {
-        "id": "exam_cs0_003",
-        "certificationId": "cert_comptia_cysa",
-        "examCode": "CS0-003",
-        "title": "CySA+ Analyst Simulation",
-        "questionCount": 85,
-        "durationSeconds": 9900,
-        "passingScorePercent": 83,
-        "allowBackNavigation": true,
-        "disclaimer": "Independent preparation simulation by Epic Shinobi. Not affiliated with CompTIA."
-      },
-      "domains": [
-        { "id": "dom_cysa_1", "examId": "exam_cs0_003", "code": "1.0", "name": "Security Operations", "weightPercent": 33, "sortOrder": 1 },
-        { "id": "dom_cysa_2", "examId": "exam_cs0_003", "code": "2.0", "name": "Vulnerability Management", "weightPercent": 30, "sortOrder": 2 },
-        { "id": "dom_cysa_3", "examId": "exam_cs0_003", "code": "3.0", "name": "Incident Response and Management", "weightPercent": 20, "sortOrder": 3 },
-        { "id": "dom_cysa_4", "examId": "exam_cs0_003", "code": "4.0", "name": "Reporting and Communication", "weightPercent": 17, "sortOrder": 4 }
-      ],
-      "questions": [
+        },
         {
-          "id": "q_cysa_001",
-          "examId": "exam_cs0_003",
-          "domainId": "dom_cysa_2",
+          "id": "q_net_002",
+          "examId": "exam_n10_009",
+          "domainId": "dom_net_2",
           "objectiveCode": "2.2",
-          "topicTag": "CVSS v3.1 Prioritization",
-          "stem": "A SOC analyst must prioritize patching two servers with CVSS 9.8 vulnerabilities. Server A is an internet-facing payment gateway; Server B is an air-gapped lab test VM. Which factor drives prioritizing Server A first?",
+          "topicTag": "VLAN Trunking",
+          "stem": "Which IEEE standard tags Ethernet frames to carry multiple VLANs across a single switch-to-switch uplink?",
           "payload": {
             "type": "single_choice",
             "options": [
-              { "id": "a", "text": "Asset criticality and external attack surface exposure" },
-              { "id": "b", "text": "Alphabetical hostname ordering" },
-              { "id": "c", "text": "BIOS firmware build date" },
-              { "id": "d", "text": "Local disk fragmentation percentage" }
+              { "id": "a", "text": "IEEE 802.1Q" },
+              { "id": "b", "text": "IEEE 802.1X" },
+              { "id": "c", "text": "IEEE 802.3af" },
+              { "id": "d", "text": "IEEE 802.11ax" }
             ],
             "correctOptionId": "a"
           },
-          "explanation": "Risk-based vulnerability management weighs CVSS base score alongside asset criticality, exposure (internet-facing vs. isolated), and active exploitability.",
-          "difficultyLevel": 2
-        }
-      ]
-    },
-    {
-      "certification": {
-        "id": "cert_comptia_pentest",
-        "vendor": "CompTIA",
-        "name": "CompTIA PenTest+ (PT0-002)",
-        "shortName": "PenTest+",
-        "description": "Authorized penetration testing, scoping, reconnaissance, exploitation, and reporting.",
-        "version": "PT0-002",
-        "isActive": true
-      },
-      "blueprint": {
-        "id": "exam_pt0_002",
-        "certificationId": "cert_comptia_pentest",
-        "examCode": "PT0-002",
-        "title": "PenTest+ Exam Simulation",
-        "questionCount": 85,
-        "durationSeconds": 9900,
-        "passingScorePercent": 83,
-        "allowBackNavigation": true,
-        "disclaimer": "Independent preparation simulation by Epic Shinobi. Not affiliated with CompTIA."
-      },
-      "domains": [
-        { "id": "dom_pt_1", "examId": "exam_pt0_002", "code": "1.0", "name": "Planning and Scoping", "weightPercent": 14, "sortOrder": 1 },
-        { "id": "dom_pt_2", "examId": "exam_pt0_002", "code": "2.0", "name": "Information Gathering and Vulnerability Scanning", "weightPercent": 22, "sortOrder": 2 },
-        { "id": "dom_pt_3", "examId": "exam_pt0_002", "code": "3.0", "name": "Attacks and Exploits", "weightPercent": 30, "sortOrder": 3 },
-        { "id": "dom_pt_4", "examId": "exam_pt0_002", "code": "4.0", "name": "Reporting and Communication", "weightPercent": 18, "sortOrder": 4 },
-        { "id": "dom_pt_5", "examId": "exam_pt0_002", "code": "5.0", "name": "Tools and Code Analysis", "weightPercent": 16, "sortOrder": 5 }
-      ],
-      "questions": [
-        {
-          "id": "q_pt_001",
-          "examId": "exam_pt0_002",
-          "domainId": "dom_pt_1",
-          "objectiveCode": "1.1",
-          "topicTag": "Rules of Engagement",
-          "stem": "During an authorized penetration test, a tester discovers an active ransomware binary already staged on a client file server. What should the tester do immediately?",
-          "payload": {
-            "type": "single_choice",
-            "options": [
-              { "id": "a", "text": "Pause testing on that host and immediately notify the designated client emergency contact" },
-              { "id": "b", "text": "Delete the binary to protect the client without telling them" },
-              { "id": "c", "text": "Continue exploiting adjacent domain controllers" },
-              { "id": "d", "text": "Post the sample hash on social media" }
-            ],
-            "correctOptionId": "a"
-          },
-          "explanation": "Discovering an active real-world compromise requires immediate escalation to the client's emergency contact per the Rules of Engagement (RoE) without altering forensic evidence.",
-          "difficultyLevel": 2
-        }
-      ]
-    },
-    {
-      "certification": {
-        "id": "cert_comptia_linux",
-        "vendor": "CompTIA",
-        "name": "CompTIA Linux+ (XK0-005)",
-        "shortName": "Linux+",
-        "description": "Linux system administration, permissions, systemd, networking, scripting, and hardening.",
-        "version": "XK0-005",
-        "isActive": true
-      },
-      "blueprint": {
-        "id": "exam_xk0_005",
-        "certificationId": "cert_comptia_linux",
-        "examCode": "XK0-005",
-        "title": "Linux+ Exam Simulation",
-        "questionCount": 90,
-        "durationSeconds": 5400,
-        "passingScorePercent": 80,
-        "allowBackNavigation": true,
-        "disclaimer": "Independent preparation simulation by Epic Shinobi. Not affiliated with CompTIA."
-      },
-      "domains": [
-        { "id": "dom_lx_1", "examId": "exam_xk0_005", "code": "1.0", "name": "System Management", "weightPercent": 32, "sortOrder": 1 },
-        { "id": "dom_lx_2", "examId": "exam_xk0_005", "code": "2.0", "name": "Security", "weightPercent": 21, "sortOrder": 2 },
-        { "id": "dom_lx_3", "examId": "exam_xk0_005", "code": "3.0", "name": "Scripting, Containers, and Automation", "weightPercent": 19, "sortOrder": 3 },
-        { "id": "dom_lx_4", "examId": "exam_xk0_005", "code": "4.0", "name": "Troubleshooting", "weightPercent": 28, "sortOrder": 4 }
-      ],
-      "questions": [
-        {
-          "id": "q_lx_001",
-          "examId": "exam_xk0_005",
-          "domainId": "dom_lx_2",
-          "objectiveCode": "2.1",
-          "topicTag": "File Permissions",
-          "stem": "An administrator runs `chmod 640 /etc/app/secrets.conf`. What permissions are granted to the file owner, group, and others?",
-          "payload": {
-            "type": "single_choice",
-            "options": [
-              { "id": "a", "text": "Owner: read/write; Group: read-only; Others: no access" },
-              { "id": "b", "text": "Owner: read/write/execute; Group: read/write; Others: read-only" },
-              { "id": "c", "text": "Owner: read-only; Group: read/write; Others: no access" },
-              { "id": "d", "text": "Owner: read/write; Group: no access; Others: read-only" }
-            ],
-            "correctOptionId": "a"
-          },
-          "explanation": "Octal 6 = 4 (read) + 2 (write) for owner; 4 = read for group; 0 = no permissions for others.",
+          "explanation": "802.1Q inserts a 4-byte VLAN tag into the Ethernet frame header for trunk links.",
           "difficultyLevel": 1
-        }
-      ]
-    }
-  ]
-}
+        },
+        {
+          "id": "q_net_003",
+          "examId": "exam_n10_009",
+          "domainId": "dom_net_1",
+          "objectiveCode": "1.1",
+          "topicTag": "OSI Model",
+          "stem": "At which layer of the OSI model do IP routers make forwarding decisions based on logical IP addresses?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "Layer 3 (Network)" },
+              { "id": "b", "text": "Layer 2 (Data Link)" },
+              { "id": "c", "text": "Layer 4 (Transport)" },
+              { "id": "d", "text": "Layer 1 (Physical)" }
+            ],
+            "correctOptionId": "a"
+          },
+          "explanation": "Routers operate at Layer 3 (Network) using IP packets and routing tables.",
+          "difficultyLevel": 1
+        },
+        {
+          "id": "q_net_004",
+          "examId": "exam_n10_009",
+          "domainId": "dom_net_2",
+          "objectiveCode": "2.3",
+          "topicTag": "Routing Protocols",
+          "stem": "Which dynamic routing protocol uses Dijkstra's Shortest Path First (SPF) algorithm and link-state advertisements?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "OSPF" },
+              { "id": "b", "text": "RIPv2" },
+              { "id": "c", "text": "BGP" },
+              { "id": "d", "text": "Static routing" }
+            ],
+            "correctOptionId": "a"
+          },
+          "explanation": "OSPF (Open Shortest Path First) is an interior link-state routing protocol using SPF.",
+          "difficultyLevel": 2
+        },
+        {
+          "id": "q_net_005",
+          "examId": "exam_n10_009",
+          "domainId": "dom_net_5",
+          "objectiveCode": "5.3",
+          "topicTag": "Spanning Tree & Loops",
+          "stem": "After a technician connects a patch cable between two ports on the same unmanaged switch, network traffic halts due to a broadcast storm. Which protocol prevents this on managed switches?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "STP / RSTP (IEEE 802.1D / 802.1w)" },
+              { "id": "b", "text": "DHCP Snooping" },
+              { "id": "c", "text": "LLDP" },
+              { "id": "d", "text": "NTP" }
+            ],
+            "correctOptionId": "a"
+          },
+          "explanation": "Spanning Tree Protocol (STP/RSTP) detects Layer 2 switching loops and blocks redundant paths.",
+          "difficultyLevel": 1
+        },
+        {
+          "id": "q_net_006",
+          "examId": "exam_n10_009",
+          "domainId": "dom_net_3",
+          "objectiveCode": "3.2",
+          "topicTag": "DNS Records",
+          "stem": "Which DNS record type maps a hostname alias (such as `www.example.com`) to another canonical domain name?",
+          "payload": {
+            "type": "single_choice",
+            "options": [
+              { "id": "a", "text": "CNAME" },
+              { "id": "b", "text": "MX" },
