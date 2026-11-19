@@ -1,12 +1,15 @@
 package com.epicshinobi.secforge.cybersec.exam.prep.data.repository
 
+import android.content.Context
 import android.os.SystemClock
 import com.epicshinobi.secforge.cybersec.exam.prep.core.model.*
 import com.epicshinobi.secforge.cybersec.exam.prep.data.local.*
 import com.epicshinobi.secforge.cybersec.exam.prep.domain.engine.ExamBlueprintSelector
 import com.epicshinobi.secforge.cybersec.exam.prep.domain.engine.ScoringEngine
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.serialization.encodeToString
 import java.util.UUID
 import javax.inject.Inject
@@ -14,26 +17,33 @@ import javax.inject.Singleton
 
 @Singleton
 class SecForgeRepository @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val dao: SecForgeDao,
     private val scoringEngine: ScoringEngine,
     private val blueprintSelector: ExamBlueprintSelector
 ) {
     private val json = SecForgeDatabase.json
 
+    suspend fun initContent() {
+        SecForgeDatabase.ensureSeeded(context, dao)
+    }
+
     fun observeCertifications(): Flow<List<Certification>> =
-        dao.observeActiveCertifications().map { list ->
-            list.map {
-                Certification(
-                    id = it.id,
-                    vendor = it.vendor,
-                    name = it.name,
-                    shortName = it.shortName,
-                    description = it.description,
-                    version = it.version,
-                    isActive = it.isActive
-                )
+        dao.observeActiveCertifications()
+            .onStart { initContent() }
+            .map { list ->
+                list.map {
+                    Certification(
+                        id = it.id,
+                        vendor = it.vendor,
+                        name = it.name,
+                        shortName = it.shortName,
+                        description = it.description,
+                        version = it.version,
+                        isActive = it.isActive
+                    )
+                }
             }
-        }
 
     fun observeCompletedSessions(): Flow<List<ExamSessionEntity>> = dao.observeCompletedSessions()
 
@@ -43,42 +53,56 @@ class SecForgeRepository @Inject constructor(
 
     fun observeUnmasteredMissedIds(): Flow<Set<String>> = dao.observeUnmasteredMissedIds().map { it.toSet() }
 
-    suspend fun getBlueprintForCertification(certId: String): ExamBlueprint? =
-        dao.getBlueprintForCertification(certId)?.toDomain()
+    suspend fun getBlueprintForCertification(certId: String): ExamBlueprint? {
+        initContent()
+        return dao.getBlueprintForCertification(certId)?.toDomain()
+    }
 
-    suspend fun getDomainsForExam(examId: String): List<DomainBlueprint> =
-        dao.getDomainsForExam(examId).map {
+    suspend fun getDomainsForExam(examId: String): List<DomainBlueprint> {
+        initContent()
+        return dao.getDomainsForExam(examId).map {
             DomainBlueprint(it.id, it.examId, it.code, it.name, it.weightPercent, it.sortOrder)
         }
+    }
 
-    suspend fun startPracticeSession(
+    suspend fun getInProgressSessionForExam(examId: String, mode: SessionMode): ExamSessionEntity? {
+        initContent()
+        return dao.getCompletedOrInProgressSessionsForExam(examId, mode.name)
+            .firstOrNull { it.status == SessionStatus.IN_PROGRESS.name }
+    }
+
+    /**
+     * Starts or resets a full-certification Practice session containing ALL questions
+     * across every section (Hardware, Networking, Security, etc.), ordered cleanly.
+     */
+    suspend fun startNewPracticeSession(
         examId: String,
-        domainId: String?,
-        questionLimit: Int,
         missedOnlyIds: Set<String>? = null
     ): String {
-        val rawPool = when {
-            missedOnlyIds != null -> dao.getQuestionsByIds(missedOnlyIds.toList())
-            domainId != null -> dao.getActiveQuestionsForDomain(domainId)
-            else -> dao.getActiveQuestionsForExam(examId)
+        initContent()
+        val rawPool = if (missedOnlyIds != null) {
+            dao.getQuestionsByIds(missedOnlyIds.toList())
+        } else {
+            dao.getActiveQuestionsForExam(examId)
         }
-        val selected = rawPool.map { it.toDomain() }.shuffled().take(questionLimit.coerceAtLeast(1))
+        val orderedQuestions = rawPool.map { it.toDomain() }
         return createSession(
             examId = examId,
-            domainFilterId = domainId,
+            domainFilterId = null,
             mode = SessionMode.PRACTICE,
-            questions = selected,
+            questions = orderedQuestions,
             durationSeconds = 0
         )
     }
 
-    suspend fun startExamSimulation(examId: String): String {
+    suspend fun startNewExamSimulation(examId: String): String {
+        initContent()
         val blueprint = dao.getBlueprintById(examId)?.toDomain()
             ?: error("Blueprint not found: $examId")
         val domains = getDomainsForExam(examId)
         val allQuestions = dao.getActiveQuestionsForExam(examId).map { it.toDomain() }
         val selected = blueprintSelector.selectQuestionsForBlueprint(
-            targetCount = blueprint.questionCount,
+            targetCount = maxOf(blueprint.questionCount, allQuestions.size),
             domains = domains,
             allQuestions = allQuestions
         )
@@ -136,6 +160,7 @@ class SecForgeRepository @Inject constructor(
     }
 
     suspend fun loadSessionState(sessionId: String): LoadedSession? {
+        initContent()
         val session = dao.getSessionById(sessionId) ?: return null
         val blueprint = dao.getBlueprintById(session.examId)?.toDomain() ?: return null
         val domains = getDomainsForExam(session.examId)
@@ -295,7 +320,10 @@ class SecForgeRepository @Inject constructor(
         }
         val weakTopics = loaded.questions
             .filter { answerMap[it.id]?.isCorrect != true }
-            .map { it.topicTag }
+            .map { q ->
+                val domName = loaded.domains.firstOrNull { it.id == q.domainId }?.name
+                if (domName != null) "$domName (${q.topicTag})" else q.topicTag
+            }
             .distinct()
 
         return SessionSummary(
