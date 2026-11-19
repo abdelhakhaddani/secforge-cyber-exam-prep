@@ -55,7 +55,7 @@ data class QuestionSeedDto(
         BookmarkedQuestionEntity::class,
         MissedQuestionEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class SecForgeDatabase : RoomDatabase() {
