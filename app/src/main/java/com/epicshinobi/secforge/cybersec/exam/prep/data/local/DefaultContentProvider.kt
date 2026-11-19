@@ -127,10 +127,10 @@ object DefaultContentProvider {
                 stem = "Arrange the NIST incident response lifecycle phases in the proper chronological order.",
                 payload = QuestionPayload.Ordering(
                     items = listOf(
-                        OrderingItem("step_3", "Containment, Eradication, and Recovery"),
-                        OrderingItem("step_1", "Preparation"),
-                        OrderingItem("step_4", "Post-Incident Activity (Lessons Learned)"),
-                        OrderingItem("step_2", "Detection and Analysis")
+                        AnswerOption("step_3", "Containment, Eradication, and Recovery"),
+                        AnswerOption("step_1", "Preparation"),
+                        AnswerOption("step_4", "Post-Incident Activity (Lessons Learned)"),
+                        AnswerOption("step_2", "Detection and Analysis")
                     ),
                     correctOrderIds = listOf("step_1", "step_2", "step_3", "step_4")
                 ),
