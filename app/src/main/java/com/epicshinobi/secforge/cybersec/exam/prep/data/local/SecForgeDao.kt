@@ -37,7 +37,7 @@ interface SecForgeDao {
     @Query("SELECT * FROM domains WHERE examId = :examId ORDER BY sortOrder ASC")
     suspend fun getDomainsForExam(examId: String): List<DomainEntity>
 
-    @Query("SELECT * FROM questions WHERE examId = :examId AND isActive = 1")
+    @Query("SELECT * FROM questions WHERE examId = :examId AND isActive = 1 ORDER BY id ASC")
     suspend fun getActiveQuestionsForExam(examId: String): List<QuestionEntity>
 
     @Query("SELECT * FROM questions WHERE domainId = :domainId AND isActive = 1")
@@ -57,6 +57,9 @@ interface SecForgeDao {
 
     @Query("SELECT * FROM exam_sessions WHERE id = :sessionId LIMIT 1")
     suspend fun getSessionById(sessionId: String): ExamSessionEntity?
+
+    @Query("SELECT * FROM exam_sessions WHERE examId = :examId AND mode = :mode ORDER BY startedAtEpochMs DESC")
+    suspend fun getCompletedOrInProgressSessionsForExam(examId: String, mode: String): List<ExamSessionEntity>
 
     @Query("SELECT * FROM exam_sessions WHERE status = 'IN_PROGRESS' ORDER BY startedAtEpochMs DESC LIMIT 1")
     fun observeActiveSession(): Flow<ExamSessionEntity?>
