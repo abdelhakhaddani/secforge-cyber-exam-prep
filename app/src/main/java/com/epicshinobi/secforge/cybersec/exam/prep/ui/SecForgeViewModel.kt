@@ -17,7 +17,6 @@ import javax.inject.Inject
 sealed interface ScreenRoute {
     data object Home : ScreenRoute
     data class CertDetail(val certId: String) : ScreenRoute
-    data class ExamBriefing(val examId: String) : ScreenRoute
     data class ActiveSession(val sessionId: String) : ScreenRoute
     data class Results(val summary: SessionSummary, val sessionId: String) : ScreenRoute
     data class Review(val sessionId: String) : ScreenRoute
@@ -48,11 +47,20 @@ class SecForgeViewModel @Inject constructor(
     val missedIds: StateFlow<Set<String>> = repository.observeUnmasteredMissedIds()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
 
+    private val _selectedCert = MutableStateFlow<Certification?>(null)
+    val selectedCert: StateFlow<Certification?> = _selectedCert.asStateFlow()
+
     private val _selectedBlueprint = MutableStateFlow<ExamBlueprint?>(null)
     val selectedBlueprint: StateFlow<ExamBlueprint?> = _selectedBlueprint.asStateFlow()
 
     private val _selectedDomains = MutableStateFlow<List<DomainBlueprint>>(emptyList())
     val selectedDomains: StateFlow<List<DomainBlueprint>> = _selectedDomains.asStateFlow()
+
+    private val _savedPracticeSession = MutableStateFlow<LoadedSession?>(null)
+    val savedPracticeSession: StateFlow<LoadedSession?> = _savedPracticeSession.asStateFlow()
+
+    private val _savedExamSession = MutableStateFlow<LoadedSession?>(null)
+    val savedExamSession: StateFlow<LoadedSession?> = _savedExamSession.asStateFlow()
 
     private val _loadedSession = MutableStateFlow<LoadedSession?>(null)
     val loadedSession: StateFlow<LoadedSession?> = _loadedSession.asStateFlow()
@@ -61,6 +69,9 @@ class SecForgeViewModel @Inject constructor(
     val remainingSeconds: StateFlow<Int?> = _remainingSeconds.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            repository.initContent()
+        }
         viewModelScope.launch {
             while (true) {
                 delay(1000L)
@@ -86,22 +97,31 @@ class SecForgeViewModel @Inject constructor(
 
     fun openCertification(certId: String) {
         viewModelScope.launch {
+            repository.initContent()
+            val cert = certifications.value.firstOrNull { it.id == certId }
             val bp = repository.getBlueprintForCertification(certId) ?: return@launch
             val doms = repository.getDomainsForExam(bp.id)
+            _selectedCert.value = cert
             _selectedBlueprint.value = bp
             _selectedDomains.value = doms
+            refreshSavedSessionsForExam(bp.id)
             _route.value = ScreenRoute.CertDetail(certId)
         }
     }
 
-    fun openExamBriefing(examId: String) {
-        _route.value = ScreenRoute.ExamBriefing(examId)
+    private suspend fun refreshSavedSessionsForExam(examId: String) {
+        val inProgPractice = repository.getInProgressSessionForExam(examId, SessionMode.PRACTICE)
+        _savedPracticeSession.value = inProgPractice?.let { repository.loadSessionState(it.id) }
+
+        val inProgExam = repository.getInProgressSessionForExam(examId, SessionMode.EXAM_SIMULATION)
+        _savedExamSession.value = inProgExam?.let { repository.loadSessionState(it.id) }
     }
 
-    fun startPractice(examId: String, domainId: String?, count: Int) {
+    fun startOrResetPractice(examId: String, forceNew: Boolean) {
         viewModelScope.launch {
-            val id = repository.startPracticeSession(examId, domainId, count)
-            openSession(id)
+            val existing = if (!forceNew) repository.getInProgressSessionForExam(examId, SessionMode.PRACTICE) else null
+            val sessionId = existing?.id ?: repository.startNewPracticeSession(examId)
+            openSession(sessionId)
         }
     }
 
@@ -109,15 +129,16 @@ class SecForgeViewModel @Inject constructor(
         viewModelScope.launch {
             val missed = missedIds.value
             if (missed.isEmpty()) return@launch
-            val id = repository.startPracticeSession(examId, null, missed.size, missed)
+            val id = repository.startNewPracticeSession(examId, missed)
             openSession(id)
         }
     }
 
-    fun startExam(examId: String) {
+    fun startOrResetExam(examId: String, forceNew: Boolean) {
         viewModelScope.launch {
-            val id = repository.startExamSimulation(examId)
-            openSession(id)
+            val existing = if (!forceNew) repository.getInProgressSessionForExam(examId, SessionMode.EXAM_SIMULATION) else null
+            val sessionId = existing?.id ?: repository.startNewExamSimulation(examId)
+            openSession(sessionId)
         }
     }
 
