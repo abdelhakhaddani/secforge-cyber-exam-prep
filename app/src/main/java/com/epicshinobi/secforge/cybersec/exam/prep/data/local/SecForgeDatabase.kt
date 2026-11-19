@@ -17,6 +17,11 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 @Serializable
+data class MultiPackBundleDto(
+    val packs: List<ContentPackDto>
+)
+
+@Serializable
 data class ContentPackDto(
     val certification: Certification,
     val blueprint: ExamBlueprint,
@@ -53,7 +58,7 @@ data class QuestionSeedDto(
         BookmarkedQuestionEntity::class,
         MissedQuestionEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class SecForgeDatabase : RoomDatabase() {
@@ -74,11 +79,12 @@ abstract class SecForgeDatabase : RoomDatabase() {
                 SecForgeDatabase::class.java,
                 "secforge_cyber_prep.db"
             )
+                .fallbackToDestructiveMigration()
                 .addCallback(object : Callback() {
-                    override fun onCreate(db: SupportSQLiteDatabase) {
-                        super.onCreate(db)
+                    override fun onOpen(db: SupportSQLiteDatabase) {
+                        super.onOpen(db)
                         scope.launch {
-                            seedInitialPack(context.applicationContext, instance.secForgeDao())
+                            seedAllPacksIfEmpty(context.applicationContext, instance.secForgeDao())
                         }
                     }
                 })
@@ -87,68 +93,70 @@ abstract class SecForgeDatabase : RoomDatabase() {
             return instance
         }
 
-        private suspend fun seedInitialPack(context: Context, dao: SecForgeDao) {
+        private suspend fun seedAllPacksIfEmpty(context: Context, dao: SecForgeDao) {
             val rawJson = context.assets
                 .open("content/comptia_security_plus_sy0_701.json")
                 .bufferedReader()
                 .use { it.readText() }
 
-            val pack = json.decodeFromString<ContentPackDto>(rawJson)
+            val bundle = json.decodeFromString<MultiPackBundleDto>(rawJson)
 
-            dao.seedContentPack(
-                certifications = listOf(
-                    CertificationEntity(
-                        id = pack.certification.id,
-                        vendor = pack.certification.vendor,
-                        name = pack.certification.name,
-                        shortName = pack.certification.shortName,
-                        description = pack.certification.description,
-                        version = pack.certification.version,
-                        isActive = pack.certification.isActive
-                    )
-                ),
-                blueprints = listOf(
-                    ExamBlueprintEntity(
-                        id = pack.blueprint.id,
-                        certificationId = pack.blueprint.certificationId,
-                        examCode = pack.blueprint.examCode,
-                        title = pack.blueprint.title,
-                        questionCount = pack.blueprint.questionCount,
-                        durationSeconds = pack.blueprint.durationSeconds,
-                        passingScorePercent = pack.blueprint.passingScorePercent,
-                        allowBackNavigation = pack.blueprint.allowBackNavigation,
-                        disclaimer = pack.blueprint.disclaimer
-                    )
-                ),
-                domains = pack.domains.map {
-                    DomainEntity(
-                        id = it.id,
-                        examId = it.examId,
-                        code = it.code,
-                        name = it.name,
-                        weightPercent = it.weightPercent,
-                        sortOrder = it.sortOrder
-                    )
-                },
-                questions = pack.questions.map { q ->
-                    QuestionEntity(
-                        id = q.id,
-                        examId = q.examId,
-                        domainId = q.domainId,
-                        objectiveCode = q.objectiveCode,
-                        topicTag = q.topicTag,
-                        stem = q.stem,
-                        exhibitText = q.exhibitText,
-                        payloadJson = json.encodeToString(QuestionPayload.serializer(), q.payload),
-                        explanation = q.explanation,
-                        distractorBreakdown = q.distractorBreakdown,
-                        difficultyLevel = q.difficultyLevel,
-                        referenceTag = q.referenceTag,
-                        version = q.version,
-                        isActive = q.isActive
-                    )
-                }
-            )
+            for (pack in bundle.packs) {
+                dao.seedContentPack(
+                    certifications = listOf(
+                        CertificationEntity(
+                            id = pack.certification.id,
+                            vendor = pack.certification.vendor,
+                            name = pack.certification.name,
+                            shortName = pack.certification.shortName,
+                            description = pack.certification.description,
+                            version = pack.certification.version,
+                            isActive = pack.certification.isActive
+                        )
+                    ),
+                    blueprints = listOf(
+                        ExamBlueprintEntity(
+                            id = pack.blueprint.id,
+                            certificationId = pack.blueprint.certificationId,
+                            examCode = pack.blueprint.examCode,
+                            title = pack.blueprint.title,
+                            questionCount = pack.blueprint.questionCount,
+                            durationSeconds = pack.blueprint.durationSeconds,
+                            passingScorePercent = pack.blueprint.passingScorePercent,
+                            allowBackNavigation = pack.blueprint.allowBackNavigation,
+                            disclaimer = pack.blueprint.disclaimer
+                        )
+                    ),
+                    domains = pack.domains.map {
+                        DomainEntity(
+                            id = it.id,
+                            examId = it.examId,
+                            code = it.code,
+                            name = it.name,
+                            weightPercent = it.weightPercent,
+                            sortOrder = it.sortOrder
+                        )
+                    },
+                    questions = pack.questions.map { q ->
+                        QuestionEntity(
+                            id = q.id,
+                            examId = q.examId,
+                            domainId = q.domainId,
+                            objectiveCode = q.objectiveCode,
+                            topicTag = q.topicTag,
+                            stem = q.stem,
+                            exhibitText = q.exhibitText,
+                            payloadJson = json.encodeToString(QuestionPayload.serializer(), q.payload),
+                            explanation = q.explanation,
+                            distractorBreakdown = q.distractorBreakdown,
+                            difficultyLevel = q.difficultyLevel,
+                            referenceTag = q.referenceTag,
+                            version = q.version,
+                            isActive = q.isActive
+                        )
+                    }
+                )
+            }
         }
     }
 }
