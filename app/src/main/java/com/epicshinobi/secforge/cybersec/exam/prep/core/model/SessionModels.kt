@@ -1,5 +1,6 @@
 package com.epicshinobi.secforge.cybersec.exam.prep.core.model
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 enum class SessionMode {
@@ -16,18 +17,23 @@ enum class SessionStatus {
 @Serializable
 sealed interface UserResponse {
     @Serializable
+    @SerialName("resp_single")
     data class Single(val selectedOptionId: String) : UserResponse
 
     @Serializable
+    @SerialName("resp_multiple")
     data class Multiple(val selectedOptionIds: List<String>) : UserResponse
 
     @Serializable
+    @SerialName("resp_boolean")
     data class BooleanChoice(val answer: Boolean) : UserResponse
 
     @Serializable
+    @SerialName("resp_ordered")
     data class OrderedList(val orderedIds: List<String>) : UserResponse
 
     @Serializable
+    @SerialName("resp_matched")
     data class MatchedMap(val mappings: Map<String, String>) : UserResponse
 }
 
