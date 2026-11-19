@@ -714,3 +714,4 @@ private fun ActiveSessionView(viewModel: SecForgeViewModel) {
             }
         }
     }
+}
