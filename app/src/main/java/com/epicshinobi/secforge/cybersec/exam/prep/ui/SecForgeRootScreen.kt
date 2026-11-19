@@ -41,7 +41,7 @@ fun SecForgeRootScreen(viewModel: SecForgeViewModel = hiltViewModel()) {
                 title = {
                     Column {
                         Text(
-                            text = "SecForge: Cyber Exam Prep",
+                            text = "Epic Cyber Security",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -135,7 +135,7 @@ private fun HomeDashboard(viewModel: SecForgeViewModel, onBrowseCerts: () -> Uni
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text("CONTINUE WHERE YOU LEFT OFF", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                            Text("Question ${active.currentIndex + 1} • ${active.mode.replace('_', ' ')}", style = MaterialTheme.typography.titleMedium)
+                            Text("Question ${active.currentIndex + 1} •${active.mode.replace('_', ' ')}", style = MaterialTheme.typography.titleMedium)
                         }
                         Button(onClick = { viewModel.openSession(active.id) }) {
                             Text("Resume")
@@ -330,10 +330,9 @@ private fun CertificationDetailView(viewModel: SecForgeViewModel) {
     ) {
         item {
             Text(cert?.name ?: bp.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text("Exam Code: ${bp.examCode} • Passing Score: ${bp.passingScorePercent}% • Time: ${bp.durationSeconds / 60} mins", style = MaterialTheme.typography.bodyMedium)
+            Text("Exam Code: ${bp.examCode} • Passing Score: ${bp.passingScorePercent}\% • Time: ${bp.durationSeconds / 60} mins", style = MaterialTheme.typography.bodyMedium)
         }
 
-        // PRACTICE MODE ONLY (No category sub-menus)
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -391,7 +390,6 @@ private fun CertificationDetailView(viewModel: SecForgeViewModel) {
             }
         }
 
-        // EXAM MODE ONLY
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -479,7 +477,6 @@ private fun ActiveSessionView(viewModel: SecForgeViewModel) {
     val domainInfo = sessionState.domains.firstOrNull { it.id == question.domainId }
     val answerRecord = sessionState.answers[question.id]
     val isPractice = sessionState.session.mode == SessionMode.PRACTICE.name
-    // Lock & reveal Green/Red immediately once submitted in EITHER Practice Mode OR Exam Mode
     val isLocked = answerRecord?.isSubmitted == true
     val savedResponse = remember(question.id, answerRecord?.userResponseJson) {
         viewModel.parseResponse(answerRecord?.userResponseJson)
@@ -636,7 +633,6 @@ private fun ActiveSessionView(viewModel: SecForgeViewModel) {
                     enabled = !isLocked,
                     onResponseChanged = { newResp ->
                         draftResponse = newResp
-                        // Instant Green (true) / Red (false) grading on click in BOTH Practice & Exam modes
                         if (question.payload is QuestionPayload.SingleChoice || question.payload is QuestionPayload.TrueFalse) {
                             viewModel.submitPracticeQuestion(question, newResp)
                         } else if (!isPractice) {
@@ -715,3 +711,235 @@ private fun ActiveSessionView(viewModel: SecForgeViewModel) {
         }
     }
 }
+
+@Composable
+private fun QuestionInteractionCard(
+    payload: QuestionPayload,
+    currentResponse: UserResponse?,
+    showFeedbackColors: Boolean,
+    enabled: Boolean,
+    onResponseChanged: (UserResponse) -> Unit
+) {
+    when (payload) {
+        is QuestionPayload.SingleChoice -> {
+            val selected = (currentResponse as? UserResponse.Single)?.selectedOptionId
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                payload.options.forEach { opt ->
+                    val isSelected = selected == opt.id
+                    val isRightAnswer = opt.id == payload.correctOptionId
+                    val highlight = when {
+                        showFeedbackColors && isRightAnswer -> OptionHighlight.CORRECT_GREEN
+                        showFeedbackColors && isSelected && !isRightAnswer -> OptionHighlight.WRONG_RED
+                        isSelected -> OptionHighlight.SELECTED
+                        else -> OptionHighlight.NEUTRAL
+                    }
+                    SelectableOptionRow(
+                        text = opt.text,
+                        highlight = highlight,
+                        enabled = enabled,
+                        onClick = { onResponseChanged(UserResponse.Single(opt.id)) }
+                    )
+                }
+            }
+        }
+
+        is QuestionPayload.MultipleResponse -> {
+            val selectedSet = (currentResponse as? UserResponse.Multiple)?.selectedOptionIds?.toSet().orEmpty()
+            val correctSet = payload.correctOptionIds.toSet()
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Select ${payload.requiredSelections} answers:", style = MaterialTheme.typography.labelMedium)
+                payload.options.forEach { opt ->
+                    val isChecked = opt.id in selectedSet
+                    val isRight = opt.id in correctSet
+                    val highlight = when {
+                        showFeedbackColors && isRight -> OptionHighlight.CORRECT_GREEN
+                        showFeedbackColors && isChecked && !isRight -> OptionHighlight.WRONG_RED
+                        isChecked -> OptionHighlight.SELECTED
+                        else -> OptionHighlight.NEUTRAL
+                    }
+                    SelectableOptionRow(
+                        text = opt.text,
+                        highlight = highlight,
+                        enabled = enabled,
+                        onClick = {
+                            val updated = if (isChecked) selectedSet - opt.id else selectedSet + opt.id
+                            onResponseChanged(UserResponse.Multiple(updated.toList()))
+                        }
+                    )
+                }
+            }
+        }
+
+        is QuestionPayload.TrueFalse -> {
+            val selected = (currentResponse as? UserResponse.BooleanChoice)?.answer
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(true to "True", false to "False").forEach { (boolVal, label) ->
+                    val isSelected = selected == boolVal
+                    val isRight = payload.correctAnswer == boolVal
+                    val highlight = when {
+                        showFeedbackColors && isRight -> OptionHighlight.CORRECT_GREEN
+                        showFeedbackColors && isSelected && !isRight -> OptionHighlight.WRONG_RED
+                        isSelected -> OptionHighlight.SELECTED
+                        else -> OptionHighlight.NEUTRAL
+                    }
+                    SelectableOptionRow(label, highlight, enabled) {
+                        onResponseChanged(UserResponse.BooleanChoice(boolVal))
+                    }
+                }
+            }
+        }
+
+        is QuestionPayload.LogAnalysisPbq -> {
+            val selectedSet = (currentResponse as? UserResponse.Multiple)?.selectedOptionIds?.toSet().orEmpty()
+            val suspiciousSet = payload.suspiciousLineIds.toSet()
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(payload.exhibitTitle, fontWeight = FontWeight.Bold)
+                payload.logLines.forEach { line ->
+                    val isSelected = line.id in selectedSet
+                    val isRight = line.id in suspiciousSet
+                    val highlight = when {
+                        showFeedbackColors && isRight -> OptionHighlight.CORRECT_GREEN
+                        showFeedbackColors && isSelected && !isRight -> OptionHighlight.WRONG_RED
+                        isSelected -> OptionHighlight.SELECTED
+                        else -> OptionHighlight.NEUTRAL
+                    }
+                    SelectableOptionRow(
+                        text = line.text,
+                        highlight = highlight,
+                        enabled = enabled,
+                        monospace = true,
+                        onClick = {
+                            val updated = if (isSelected) selectedSet - line.id else selectedSet + line.id
+                            onResponseChanged(UserResponse.Multiple(updated.toList()))
+                        }
+                    )
+                }
+            }
+        }
+
+        is QuestionPayload.Ordering -> {
+            val currentOrder = (currentResponse as? UserResponse.OrderedList)?.orderedIds
+                ?: payload.items.map { it.id }
+            val itemMap = payload.items.associateBy { it.id }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Use Up/Down arrows to arrange in the right order:", style = MaterialTheme.typography.labelMedium)
+                currentOrder.forEachIndexed { index, id ->
+                    val item = itemMap[id] ?: return@forEachIndexed
+                    val positionCorrect = showFeedbackColors && payload.correctOrderIds.getOrNull(index) == id
+                    val borderColor = when {
+                        showFeedbackColors && positionCorrect -> CorrectGreen
+                        showFeedbackColors && !positionCorrect -> IncorrectRed
+                        else -> MaterialTheme.colorScheme.outlineVariant
+                    }
+                    Card(border = BorderStroke(if (showFeedbackColors) 2.dp else 1.dp, borderColor)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("${index + 1}.${item.text}", modifier = Modifier.weight(1f))
+                            Row {
+                                IconButton(
+                                    enabled = enabled && index > 0,
+                                    onClick = {
+                                        val mutable = currentOrder.toMutableList()
+                                        val tmp = mutable[index - 1]
+                                        mutable[index - 1] = mutable[index]
+                                        mutable[index] = tmp
+                                        onResponseChanged(UserResponse.OrderedList(mutable))
+                                    }
+                                ) { Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Move Up") }
+                                IconButton(
+                                    enabled = enabled && index < currentOrder.lastIndex,
+                                    onClick = {
+                                        val mutable = currentOrder.toMutableList()
+                                        val tmp = mutable[index + 1]
+                                        mutable[index + 1] = mutable[index]
+                                        mutable[index] = tmp
+                                        onResponseChanged(UserResponse.OrderedList(mutable))
+                                    }
+                                ) { Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Move Down") }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        is QuestionPayload.Matching -> {
+            val mappings = (currentResponse as? UserResponse.MatchedMap)?.mappings.orEmpty()
+            val targets = remember(payload) { payload.pairs.map { it.target } }
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                payload.pairs.forEach { pair ->
+                    val chosen = mappings[pair.id] ?: "Tap card to cycle match..."
+                    val isRight = showFeedbackColors && mappings[pair.id] == pair.target
+                    val borderColor = when {
+                        showFeedbackColors && isRight -> CorrectGreen
+                        showFeedbackColors && !isRight -> IncorrectRed
+                        else -> MaterialTheme.colorScheme.outlineVariant
+                    }
+                    Card(
+                        border = BorderStroke(if (showFeedbackColors) 2.dp else 1.dp, borderColor),
+                        modifier = Modifier.fillMaxWidth().clickable(enabled = enabled) {
+                            val nextIdx = (targets.indexOf(mappings[pair.id]) + 1) % targets.size
+                            val updated = mappings + (pair.id to targets[nextIdx])
+                            onResponseChanged(UserResponse.MatchedMap(updated))
+                        }
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Text(pair.prompt, fontWeight = FontWeight.Bold)
+                            Text("Matched: $chosen", color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private enum class OptionHighlight {
+    NEUTRAL, SELECTED, CORRECT_GREEN, WRONG_RED
+}
+
+@Composable
+private fun SelectableOptionRow(
+    text: String,
+    highlight: OptionHighlight,
+    enabled: Boolean,
+    monospace: Boolean = false,
+    onClick: () -> Unit
+) {
+    val borderColor = when (highlight) {
+        OptionHighlight.CORRECT_GREEN -> CorrectGreen
+        OptionHighlight.WRONG_RED -> IncorrectRed
+        OptionHighlight.SELECTED -> MaterialTheme.colorScheme.primary
+        OptionHighlight.NEUTRAL -> MaterialTheme.colorScheme.outlineVariant
+    }
+    val bgColor = when (highlight) {
+        OptionHighlight.CORRECT_GREEN -> CorrectGreen.copy(alpha = 0.22f)
+        OptionHighlight.WRONG_RED -> IncorrectRed.copy(alpha = 0.22f)
+        OptionHighlight.SELECTED -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+        OptionHighlight.NEUTRAL -> MaterialTheme.colorScheme.surface
+    }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick),
+        shape = RoundedCornerShape(10.dp),
+        border = BorderStroke(width = if (highlight != OptionHighlight.NEUTRAL) 2.dp else 1.dp, color = borderColor),
+        color = bgColor
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = text,
+                modifier = Modifier.weight(1f),
+                fontFamily = if (monospace) FontFamily.Monospace else FontFamily.Default,
+                style = if (monospace) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium
+            )
+            if (highlight == OptionHighlight.CORRECT_GREEN) {
+                Icon(Icons.Default.CheckCircle, contentDescription = "Correct", tint = CorrectGreen)
+            } else if (highlight == OptionHighlight.WRONG_RED) {
+                Icon
